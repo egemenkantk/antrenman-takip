@@ -355,6 +355,7 @@ export default function Tahsilatlar({ veri, kisiler, gruplar = [], subeler = [],
   const [yontem, setYontem] = useState('');
   const [sube, setSube] = useState('');
   const [tip, setTip] = useState('');
+  const [acikGrup, setAcikGrup] = useState(null);
   const [sinif, setSinif] = useState('');
   const [gizli, gizliAyarla] = useGizliKoclar();
 
@@ -401,10 +402,11 @@ export default function Tahsilatlar({ veri, kisiler, gruplar = [], subeler = [],
     const m = {};
     for (const o of ayinkiler.filter((x) => x.sinif === 'grup')) {
       const id = o.p?.grupId || '?';
-      m[id] = m[id] || { id, ad: grupMap[id]?.ad || o.p?.grupAdi || 'Grup', cim: !!grupMap[id]?.cimnastik, ortak: ortakPayi(grupMap[id]), tutar: 0, net: 0, kisiler: new Set() };
+      m[id] = m[id] || { id, ad: grupMap[id]?.ad || o.p?.grupAdi || 'Grup', cim: !!grupMap[id]?.cimnastik, ortak: ortakPayi(grupMap[id]), tutar: 0, net: 0, kisiler: new Set(), odemeler: [], bekleyenler: [] };
       m[id].tutar += Number(o.tutar) || 0;
       m[id].net += o.net;
       m[id].kisiler.add(o.kisiId);
+      m[id].odemeler.push(o);
     }
     // Bu ay başlayan dönemlerde hâlâ ödemesi eksik olanlar
     const odenen = {};
@@ -412,12 +414,15 @@ export default function Tahsilatlar({ veri, kisiler, gruplar = [], subeler = [],
     const bekleyen = {};
     for (const p of veri.paketler) {
       if (p.tur !== 'grup' || p.durum === 'iptal' || (p.donemBas || '').slice(0, 7) !== ay) continue;
-      if ((Number(p.uygulananFiyat) || 0) - (odenen[p.id] || 0) > 0) bekleyen[p.grupId] = (bekleyen[p.grupId] || 0) + 1;
+      const kalan = (Number(p.uygulananFiyat) || 0) - (odenen[p.id] || 0);
+      if (kalan > 0) (bekleyen[p.grupId] ||= []).push({ kisiId: p.kisiId, kalan, donemBas: p.donemBas });
     }
     for (const id of Object.keys(bekleyen)) {
-      m[id] = m[id] || { id, ad: grupMap[id]?.ad || 'Grup', cim: !!grupMap[id]?.cimnastik, ortak: ortakPayi(grupMap[id]), tutar: 0, net: 0, kisiler: new Set() };
-      m[id].bekleyen = bekleyen[id];
+      m[id] = m[id] || { id, ad: grupMap[id]?.ad || 'Grup', cim: !!grupMap[id]?.cimnastik, ortak: ortakPayi(grupMap[id]), tutar: 0, net: 0, kisiler: new Set(), odemeler: [], bekleyenler: [] };
+      m[id].bekleyen = bekleyen[id].length;
+      m[id].bekleyenler = bekleyen[id];
     }
+    for (const g of Object.values(m)) g.odemeler.sort((a, b) => a.tarih.localeCompare(b.tarih));
     return Object.values(m).sort((a, b) => b.tutar - a.tutar);
   }, [ayinkiler, veri, grupMap, ay]);
   const cimToplam = grupSatirlari.filter((g) => g.cim).reduce((t, g) => t + g.net, 0);
@@ -518,16 +523,48 @@ export default function Tahsilatlar({ veri, kisiler, gruplar = [], subeler = [],
         <section>
           <h3>Grup dersleri · {ayAdi(ay)}</h3>
           <div className="tablo-kap">
-            <table className="tablo">
+            <table className="tablo koc-tablo">
               <thead><tr><th>Grup</th><th>{ortakVar ? 'Bize kalan' : 'Alınan'}</th><th>Ödeyen</th><th>Bu ay başlayan dönemde bekleyen</th></tr></thead>
               <tbody>
                 {grupSatirlari.map((g) => (
-                  <tr key={g.id}>
-                    <th>{g.ad}{g.cim ? <small className="aciklama"> · cimnastik</small> : null}</th>
-                    <td>{tl(g.net)}{g.ortak > 0 && <small className="aciklama"> · %{g.ortak} ortağa</small>}</td>
-                    <td>{g.kisiler.size} kişi</td>
-                    <td>{g.bekleyen ? `${g.bekleyen} kişi` : '—'}</td>
-                  </tr>
+                  <Fragment key={g.id}>
+                    <tr className="tikla" onClick={() => setAcikGrup(acikGrup === g.id ? null : g.id)} aria-expanded={acikGrup === g.id}>
+                      <th>{acikGrup === g.id ? '▾ ' : '▸ '}{g.ad}{g.cim ? <small className="aciklama"> · cimnastik</small> : null}</th>
+                      <td>{tl(g.net)}{g.ortak > 0 && <small className="aciklama"> · %{g.ortak} ortağa</small>}</td>
+                      <td>{g.kisiler.size} kişi</td>
+                      <td>{g.bekleyen ? `${g.bekleyen} kişi` : '—'}</td>
+                    </tr>
+                    {acikGrup === g.id && (
+                      <tr className="koc-dokum">
+                        <td colSpan={4}>
+                          {g.odemeler.length > 0 ? (
+                            <table className="grup-odeme-dokum">
+                              <thead><tr><th>Tarih</th><th>Kişi</th><th>Tutar</th><th>Yöntem</th><th>Dönem</th></tr></thead>
+                              <tbody>
+                                {g.odemeler.map((o) => (
+                                  <tr key={o.id}>
+                                    <td>{kisaTarih(o.tarih)}</td>
+                                    <td>{o.k?.ad || 'Kişi'}</td>
+                                    <td>{tl(o.tutar)}{g.ortak > 0 && <small className="aciklama"> · bize {tl(o.net)}</small>}</td>
+                                    <td>{YONTEM_ADI[o.yontem] || o.yontem || '—'}</td>
+                                    <td>{o.p?.tur === 'gunluk' ? `günlük · ${kisaTarih(o.p.baslangic)}` : o.p?.donemBas ? `${kisaTarih(o.p.donemBas)} dönemi` : '—'}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          ) : (
+                            <p className="aciklama kucuk-yazi">Bu ay bu gruptan ödeme alınmadı.</p>
+                          )}
+                          {g.bekleyenler.length > 0 && (
+                            <p className="kucuk-yazi">
+                              <span className="uyari-yazi">Bu ay başlayan dönemde ödemesi bekleyen:</span>{' '}
+                              {g.bekleyenler.map((b) => `${kisiMap[b.kisiId]?.ad || 'Kişi'} (${tl(b.kalan)})`).join(' · ')}
+                            </p>
+                          )}
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
                 ))}
               </tbody>
               {cimToplam > 0 && cimToplam < sinifToplam.grup && (
