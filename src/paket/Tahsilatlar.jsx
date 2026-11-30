@@ -214,20 +214,21 @@ function OzelDersler({ ay, paketler, kisiMap, koclar, benim, gizli, sadece = nul
                       {r.dersler.size} ders
                       {r.gelmedi ? <small className="aciklama"> · {r.gelmedi} gelmedi (düştü)</small> : null}
                       {r.paketsiz ? <small className="uyari-yazi"> · {r.paketsiz} ders paketsiz</small> : null}
-                      {Object.keys(r.ucretler).length > 0 && (
-                        <div className="ucret-ozet kucuk-yazi">
-                          {Object.entries(r.ucretler)
-                            .sort((a, b) => b[0] - a[0])
-                            .map(([u, n]) => `${tl(Number(u))}'den ${n} ders`)
-                            .join(' · ')}
-                        </div>
-                      )}
                     </td>
                     <td><strong>{tl(yuvarla(r.deger))}</strong></td>
                   </tr>
                   {acik === r.id && (
                     <tr className="koc-dokum">
                       <td colSpan={3}>
+                        {Object.keys(r.ucretler).length > 0 && (
+                          <p className="ucret-ozet">
+                            <strong>Ücrete göre:</strong>{' '}
+                            {Object.entries(r.ucretler)
+                              .sort((x, y) => y[0] - x[0])
+                              .map(([u, n]) => `${tl(Number(u))}'den ${n} ders`)
+                              .join(' · ')}
+                          </p>
+                        )}
                         <ul>
                           {Object.values(r.kalemler).map((k) => (
                             <li key={k.ad + k.paket}>
