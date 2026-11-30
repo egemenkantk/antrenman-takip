@@ -6,7 +6,7 @@ import { db } from '../firebase';
 import { KURUM_ID } from '../config/marka';
 import { tarihGoster, TIP_ADI } from '../veri';
 import { kisaTarih } from '../program/model';
-import { tl, YONTEM_ADI, YONTEMLER, dersleriDagit, TUR_KISA, dersBasiUcret, kayitTuru, sayilanDers, abonelikKapsar, bizeKalanTutar, ortakPayi } from './model.js';
+import { tl, YONTEM_ADI, YONTEMLER, dersleriDagit, TUR_KISA, dersBasiUcret, kayitTuru, sayilanDers, abonelikKapsar, bizeKalanTutar, ortakPayi, donemBul } from './model.js';
 import { bireyselKayitlar } from './veri';
 import { kocAdi } from './bilesenler';
 
@@ -442,7 +442,14 @@ export default function Tahsilatlar({ veri, kisiler, gruplar = [], subeler = [],
 
   const liste = ayinkiler.filter((o) => !sinif || o.sinif === sinif).sort((a, b) => b.tarih.localeCompare(a.tarih));
   const tahsilEdenler = [...new Set(veri.odemeler.map((o) => o.tahsilEdenKocId).filter(Boolean))];
-  const paketAdi = (p) => (p ? (p.tur === 'grup' ? `${p.grupAdi || p.paketAdi} · ${kisaTarih(p.donemBas)}` : p.tur === 'gunluk' ? `${p.grupAdi || 'Grup'} · günlük ${kisaTarih(p.baslangic)}` : p.paketAdi || '') : '');
+  // Grup dönem kaydının grubun kaçıncı dönemi olduğu (1'den)
+  const donemSira = (p) => {
+    const g = grupMap[p?.grupId];
+    if (!g?.donemBaslangic || !p?.donemBas || p.donemBas < g.donemBaslangic) return null;
+    const d = donemBul(g.donemBaslangic, p.donemBas, g.donemAralari || []);
+    return d && d.bas === p.donemBas ? d.no + 1 : null;
+  };
+  const paketAdi = (p) => (p ? (p.tur === 'grup' ? `${p.grupAdi || p.paketAdi} · ${kisaTarih(p.donemBas)}${donemSira(p) ? ` (${donemSira(p)}. dönem)` : ''}` : p.tur === 'gunluk' ? `${p.grupAdi || 'Grup'} · günlük ${kisaTarih(p.baslangic)}` : p.paketAdi || '') : '');
 
   function indir() {
     csvIndir(`tahsilat-${ay}.csv`, [
@@ -547,7 +554,7 @@ export default function Tahsilatlar({ veri, kisiler, gruplar = [], subeler = [],
                                     <td>{o.k?.ad || 'Kişi'}</td>
                                     <td>{tl(o.tutar)}{g.ortak > 0 && <small className="aciklama"> · bize {tl(o.net)}</small>}</td>
                                     <td>{YONTEM_ADI[o.yontem] || o.yontem || '—'}</td>
-                                    <td>{o.p?.tur === 'gunluk' ? `günlük · ${kisaTarih(o.p.baslangic)}` : o.p?.donemBas ? `${kisaTarih(o.p.donemBas)} dönemi` : '—'}</td>
+                                    <td>{o.p?.tur === 'gunluk' ? `günlük · ${kisaTarih(o.p.baslangic)}` : o.p?.donemBas ? `${kisaTarih(o.p.donemBas)} dönemi${donemSira(o.p) ? ` (${donemSira(o.p)}. dönem)` : ''}` : '—'}</td>
                                   </tr>
                                 ))}
                               </tbody>
