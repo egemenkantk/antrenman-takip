@@ -140,7 +140,12 @@ function OzelDersler({ ay, paketler, kisiMap, koclar, benim, gizli, sadece = nul
     const ekle = (kisiId, ders, kalemAnahtar, kalem, deger) => {
       if (ders.tarih.slice(0, 7) !== ay) return;
       const kocId = ders.dersiVeren || ders.kaydeden || '?';
-      const r = (m[kocId] ||= { id: kocId, dersler: new Set(), deger: 0, gelmedi: 0, paketsiz: 0, kalemler: {} });
+      const r = (m[kocId] ||= { id: kocId, dersler: new Set(), deger: 0, gelmedi: 0, paketsiz: 0, kalemler: {}, ucretler: {} });
+      // Ücrete göre özet: "2.400 ₺'den 8 ders" (düet/trioda her öğrencinin dersi kendi ücretiyle sayılır)
+      if (!kalem.paketsiz && deger != null) {
+        const u = Math.round(deger);
+        r.ucretler[u] = (r.ucretler[u] || 0) + 1;
+      }
       // Düet/trio dersi tek ders sayılır; değer her öğrencinin kendi paketinden gelir
       r.dersler.add(ders.dersTuru ? `${ders.id}` : `${kisiId}:${ders.id}`);
       r.deger += deger || 0;
@@ -209,6 +214,14 @@ function OzelDersler({ ay, paketler, kisiMap, koclar, benim, gizli, sadece = nul
                       {r.dersler.size} ders
                       {r.gelmedi ? <small className="aciklama"> · {r.gelmedi} gelmedi (düştü)</small> : null}
                       {r.paketsiz ? <small className="uyari-yazi"> · {r.paketsiz} ders paketsiz</small> : null}
+                      {Object.keys(r.ucretler).length > 0 && (
+                        <div className="ucret-ozet kucuk-yazi">
+                          {Object.entries(r.ucretler)
+                            .sort((a, b) => b[0] - a[0])
+                            .map(([u, n]) => `${tl(Number(u))}'den ${n} ders`)
+                            .join(' · ')}
+                        </div>
+                      )}
                     </td>
                     <td><strong>{tl(yuvarla(r.deger))}</strong></td>
                   </tr>

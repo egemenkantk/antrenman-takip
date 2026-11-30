@@ -877,3 +877,4 @@ tr.kat-satir th { background: var(--zemin); font: 700 1.05rem 'Barlow Condensed'
 .grup-odeme-dokum { width: 100%; border-collapse: collapse; font-size: 0.92em; margin: 4px 0 6px; }
 .grup-odeme-dokum th, .grup-odeme-dokum td { text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--cizgi); font-weight: normal; }
 .grup-odeme-dokum thead th { color: var(--soluk); font-size: 0.9em; }
+.ucret-ozet { color: var(--soluk); margin-top: 2px; }
