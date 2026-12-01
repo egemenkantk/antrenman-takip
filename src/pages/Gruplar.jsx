@@ -7,6 +7,7 @@ import { HAFTA_GUNLERI } from '../program/model';
 import ProgramSekmesi from '../program/ProgramSekmesi';
 import { GrupBecerileri } from '../cimnastik/Beceriler';
 import GrupDersleri from '../gruplar/GrupDersleri';
+import YeniOgrenciEkle from '../gruplar/YeniOgrenciEkle';
 import GrupOdemeleri, { DuetOdemeleri } from '../paket/GrupOdemeleri';
 import { DonemTakvimi } from '../paket/DonemAraclari';
 import { paketTanimlariGetir, grupKaydiOlustur, grupDonemKayitlari } from '../paket/veri';
@@ -401,6 +402,18 @@ export default function Gruplar({ onGeri }) {
         </nav>
         {sekme === 'uyeler' && (
           <>
+            {yonetici && !g.sadeceOdeme && (!g.dersTuru || g.dersTuru === 'grup') && (
+              <YeniOgrenciEkle
+                grup={g}
+                tanim={tanimlar.find((t) => t.id === g.paketTanimId)}
+                kisiler={kisiler}
+                benim={ben.id}
+                onEklendi={async () => {
+                  await yukle();
+                  setSecili(g.id);
+                }}
+              />
+            )}
             {uyeler.length === 0 ? (
               <p className="aciklama">Grupta üye yok.</p>
             ) : (

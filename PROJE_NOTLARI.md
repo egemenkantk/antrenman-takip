@@ -361,3 +361,6 @@ Sporcu Kartı ve Tenis Takip'teki her şey: sporcu listesi, Bugün panosu, progr
 - "Vücut ölçüleri" bölümü her raporda varsayılan açık. Antropometri kategorisi artık test sonuçları/norm bölümlerinde yok, yalnızca burada.
 - Sporcu raporu: boy, kilo, yağ oranı (renksiz, önceki → son). PT raporu: bütün antropometri; yağ oranı/bel düşüşünde yeşil ↓.
 - "Yağ oranını göster" kutusu (bölüm açıkken); 12 yaş altında varsayılan kapalı.
+
+## Gruba yeni öğrenci (Aralık 2026)
+- Grup > Üyeler > "+ Yeni öğrenci ekle" (yönetici, normal grup türü, sadece ödeme değil): ad, doğum yılı, başlangıç tarihi → `kisiler` (tip: grup cimnastikse cimnastik, değilse sporcu; `baslangicTarihi`), gruba üye + `uyeKatilim` = başlangıç, başlangıcın döneminden şu anki döneme kadar dönem kayıtları (`grupKaydiOlustur`, katılım dönemi orantılı). Aynı ad varsa onay ister.
