@@ -878,3 +878,10 @@ tr.kat-satir th { background: var(--zemin); font: 700 1.05rem 'Barlow Condensed'
 .grup-odeme-dokum th, .grup-odeme-dokum td { text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--cizgi); font-weight: normal; }
 .grup-odeme-dokum thead th { color: var(--soluk); font-size: 0.9em; }
 .ucret-ozet { margin: 2px 0 6px; }
+
+/* Kişiler: tip sekmeleri ve başlıklar */
+.kisi-sekmeleri { margin-bottom: 8px; flex-wrap: wrap; }
+.kisi-sekmeleri small { opacity: 0.7; margin-left: 2px; }
+.kisi-grubu { margin: 6px 0 14px; }
+.kisi-grubu-baslik { display: flex; align-items: center; gap: 6px; width: 100%; background: none; border: 0; padding: 6px 2px; font-size: 1.05em; font-weight: 600; color: var(--yazi); cursor: pointer; text-align: left; }
+.kisi-grubu-baslik small { font-weight: 400; color: var(--soluk); }

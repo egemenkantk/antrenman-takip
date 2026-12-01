@@ -620,6 +620,23 @@ export default function Kisiler({ onGeri, acilisKisiId }) {
   const [yeni, setYeni] = useState(false);
   const [ara, setAra] = useState('');
   const [tip, setTip] = useState('');
+  // Kişi listesi başlıkları (Sporcular / PT / Cimnastik): kapalı olanlar tarayıcıda hatırlanır
+  const [kapali, setKapali] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('kisiler-kapali') || '[]');
+    } catch {
+      return [];
+    }
+  });
+  const baslikDegistir = (t) => {
+    const yeni = kapali.includes(t) ? kapali.filter((x) => x !== t) : [...kapali, t];
+    setKapali(yeni);
+    try {
+      localStorage.setItem('kisiler-kapali', JSON.stringify(yeni));
+    } catch {
+      /* depolama yoksa yalnızca bu oturumda */
+    }
+  };
   const [sube, setSube] = useState('');
   const [koc, setKoc] = useState('');
   const [pasifler, setPasifler] = useState(false);
@@ -651,12 +668,18 @@ export default function Kisiler({ onGeri, acilisKisiId }) {
     return kisiler.filter(
       (k) =>
         (pasifler ? k.aktif === false : k.aktif !== false) &&
-        (!tip || k.tip === tip) &&
         (!sube || (k.subeIds || []).includes(sube)) &&
         (!koc || (k.kocIds || []).includes(koc)) &&
         (!a || k.ad.toLocaleLowerCase('tr').includes(a))
     );
-  }, [kisiler, ara, tip, sube, koc, pasifler]);
+  }, [kisiler, ara, sube, koc, pasifler]);
+  const tipOf = (k) => (TIP_ADI[k.tip] ? k.tip : 'sporcu');
+  const sayilar = useMemo(() => {
+    const s = {};
+    for (const k of gorunen) s[tipOf(k)] = (s[tipOf(k)] || 0) + 1;
+    return s;
+  }, [gorunen]);
+  const BASLIK = { sporcu: 'Sporcular', pt: 'PT danışanları', cimnastik: 'Cimnastik' };
 
   // Sol menüden kişi açılınca liste henüz yüklenmemiş olabilir (null): önce yüklenmesini bekle
   if (secili && !kisiler) return <p className="aciklama">{hata || 'Yükleniyor…'}</p>;
@@ -717,6 +740,13 @@ export default function Kisiler({ onGeri, acilisKisiId }) {
         />
       )}
 
+      <div className="secim-cubugu kisi-sekmeleri" role="tablist" aria-label="Kişi tipi">
+        {[['', 'Tümü', gorunen.length], ...Object.keys(BASLIK).map((t) => [t, BASLIK[t], sayilar[t] || 0])].map(([v, ad, n]) => (
+          <button key={v || 'tum'} role="tab" aria-selected={tip === v} className={'secim' + (tip === v ? ' secili' : '')} onClick={() => setTip(v)}>
+            {ad} <small>{n}</small>
+          </button>
+        ))}
+      </div>
       <div className="filtreler">
         <input
           type="search"
@@ -725,10 +755,6 @@ export default function Kisiler({ onGeri, acilisKisiId }) {
           onChange={(e) => setAra(e.target.value)}
           aria-label="İsimle ara"
         />
-        <select value={tip} onChange={(e) => setTip(e.target.value)} aria-label="Kişi tipi">
-          <option value="">Tüm tipler</option>
-          {Object.entries(TIP_ADI).map(([v, ad]) => <option key={v} value={v}>{ad}</option>)}
-        </select>
         {subeler.length > 1 && (
           <select value={sube} onChange={(e) => setSube(e.target.value)} aria-label="Şube">
             <option value="">Tüm şubeler</option>
@@ -757,29 +783,45 @@ export default function Kisiler({ onGeri, acilisKisiId }) {
             : 'Bu filtreye uyan kişi yok.'}
         </p>
       )}
-      <ul className="bolum-listesi">
-        {gorunen.map((k) => {
-          const yas = yasHesapla(k.dogumTarihi, k.dogumYili);
-          return (
-            <li key={k.id}>
-              <button className="bolum-karti acik" onClick={() => setSecili(k.id)}>
-                <Avatar kisi={k} />
-                <div className="esnek">
-                  <strong>{k.ad}</strong>
-                  <span>
-                    {TIP_ADI[k.tip]}
-                    {k.tip === 'sporcu' && k.brans ? ` · ${k.brans}` : ''}
-                    {k.tip === 'pt' && k.hedef ? ` · ${HEDEF_ADI[k.hedef]}` : ''}
-                    {yas !== null ? ` · ${yas} yaş` : ''}
-                  </span>
-                </div>
-                {(k.aktifSakatliklar || []).length > 0 && <span className="sakatlik-nokta" title="Aktif sakatlık">⚠</span>}
-                <em>Aç →</em>
+      {(tip ? [tip] : Object.keys(BASLIK)).map((t) => {
+        const liste = gorunen.filter((k) => tipOf(k) === t);
+        if (!liste.length) return null;
+        const acik = !!tip || !kapali.includes(t) || !!ara.trim();
+        return (
+          <section key={t} className="kisi-grubu">
+            {!tip && (
+              <button type="button" className="kisi-grubu-baslik" aria-expanded={acik} onClick={() => baslikDegistir(t)}>
+                <span>{acik ? '▾' : '▸'}</span> {BASLIK[t]} <small>{liste.length}</small>
               </button>
-            </li>
-          );
-        })}
-      </ul>
+            )}
+            {acik && (
+              <ul className="bolum-listesi">
+                {liste.map((k) => {
+                  const yas = yasHesapla(k.dogumTarihi, k.dogumYili);
+                  return (
+                    <li key={k.id}>
+                      <button className="bolum-karti acik" onClick={() => setSecili(k.id)}>
+                        <Avatar kisi={k} />
+                        <div className="esnek">
+                          <strong>{k.ad}</strong>
+                          <span>
+                            {TIP_ADI[k.tip]}
+                            {k.tip === 'sporcu' && k.brans ? ` · ${k.brans}` : ''}
+                            {k.tip === 'pt' && k.hedef ? ` · ${HEDEF_ADI[k.hedef]}` : ''}
+                            {yas !== null ? ` · ${yas} yaş` : ''}
+                          </span>
+                        </div>
+                        {(k.aktifSakatliklar || []).length > 0 && <span className="sakatlik-nokta" title="Aktif sakatlık">⚠</span>}
+                        <em>Aç →</em>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        );
+      })}
       {kisiler && kisiler.length > 0 && (
         <p className="aciklama kucuk-yazi">{gorunen.length} kişi gösteriliyor</p>
       )}
