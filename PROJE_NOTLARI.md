@@ -364,3 +364,8 @@ Sporcu Kartı ve Tenis Takip'teki her şey: sporcu listesi, Bugün panosu, progr
 
 ## Gruba yeni öğrenci (Aralık 2026)
 - Grup > Üyeler > "+ Yeni öğrenci ekle" (yönetici, normal grup türü, sadece ödeme değil): ad, doğum yılı, başlangıç tarihi → `kisiler` (tip: grup cimnastikse cimnastik, değilse sporcu; `baslangicTarihi`), gruba üye + `uyeKatilim` = başlangıç, başlangıcın döneminden şu anki döneme kadar dönem kayıtları (`grupKaydiOlustur`, katılım dönemi orantılı). Aynı ad varsa onay ister.
+
+## Normlar güncellemesi (Aralık 2026)
+- Durarak uzun atlama, kavrama kuvveti, 20 m mekik (beep): FitBack 2023 (Ortega ve ark., BJSM 2023;57:299–310; 34 ülke, ~8 milyon ölçüm, 6–18 yaş) P5–P95. Eurofit (Tomkinson 2018) artık yalnızca otur-uzan için. Kavrama: kaynakta iki elin en iyilerinin ortalaması; bizde her taraf ayrı karşılaştırılıyor.
+- Mekik/şınav/barfiks: ABD (President's Challenge) — 1 dk protokolüne uyan, açık erişimli daha güncel geniş Avrupa tablosu bulunamadı (SLOfit 60 sn mekik tabloları ek dosyada, erişilemedi).
+- Genç tenisçi ortalamaları kayak branşındaki sporculara uygulanmıyor. Kayak normu: henüz eklenmedi (açık erişimli, yaşa göre tablolu kaynak aranıyor).
