@@ -7,20 +7,31 @@
 //  EUROFIT – Tomkinson GR ve ark. European normative values for physical fitness in children and adolescents
 //            aged 9–17 years (2 779 165 Eurofit performansı, 30 ülke). Br J Sports Med 2018;52:1445–56.
 //  ABD     – ABD okul nüfusu fitness normları (President's Challenge / NSPFS), 6–17 yaş; ExRx Youth Fitness Norms.
-//  TENIS   – Axman S ve ark. Physical performance tests in 8008 competitive youth tennis players: systematic review
-//            and meta-analysis of normative values. Eur J Sport Sci 2025;25(9):e70023. (Havuzlanmış ortalamalar)
+//  DMT     – Deutscher Motorik-Test 6-18 (Bös ve ark.), fotoselli 20 m sprint normları, FoSS Karlsruhe 2014.
+//  (Genç tenisçi ortalamaları Aralık 2026'da kaldırıldı: sporcu ortalaması, genel norm değil.)
 import { BEEP_TEST } from './tanimlar.js';
 
 export const KAYNAKLAR = {
+  dmt: { kisa: 'Alman motorik test normu (DMT 6-18)', uzun: 'Deutscher Motorik-Test 6-18, fotoselli 20 m sprint normları – Bös ve ark., Karlsruhe Teknoloji Enstitüsü (FoSS) 2014; 6–18 yaş' },
   fitback: { kisa: 'Avrupa normu (FitBack 2023)', uzun: 'Ortega ve ark., Br J Sports Med 2023 – 34 Avrupa ülkesi, yaklaşık 8 milyon ölçüm, 6–18 yaş (ALPHA test bataryası)' },
   eurofit: { kisa: 'Avrupa normu (Eurofit)', uzun: 'Tomkinson ve ark., Br J Sports Med 2018 – 30 Avrupa ülkesi, yaklaşık 2,8 milyon ölçüm, 9–17 yaş' },
   abd: { kisa: 'ABD okul normu', uzun: 'ABD okul nüfusu fitness normları (President\'s Challenge), 6–17 yaş' },
-  tenis: { kisa: 'Genç tenisçi ortalaması', uzun: 'Axman ve ark., Eur J Sport Sci 2025 – 8008 yarışmacı genç tenisçinin meta-analizi' },
 };
 
 // Yüzdelik tabloları: yaş → [P20, P40, P50, P60, P80] (Eurofit) ya da [P5, P25, P50, P75, P95] (ABD)
 const P_EUROFIT = [20, 40, 50, 60, 80];
 const P_FITBACK = [5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95];
+// DMT 6-18 (Deutscher Motorik-Test) 20 m sprint, fotoselle ölçüm normları: Bös, Schlenker, Roth, Seidel, FoSS Karlsruhe 2014
+// (Motorischer Test NRW). Z değeri 80/90/95/100/105/110/120 → yüzdelik 2/16/31/50/69/84/98. 17 ve 18 yaş aynı sütun.
+// Kurulum: duruş startı, çizgi fotoselin 1 m gerisinde, fotosel 60 cm yükseklikte. Süre: düşük olan iyi.
+const P_DMT = [2, 16, 31, 50, 69, 84, 98];
+const DMT = {
+  '20 m sürat (sn)': {
+    E: { 6: [5.23, 4.76, 4.52, 4.3, 4.06, 3.85, 3.41], 7: [5.1, 4.64, 4.41, 4.19, 3.97, 3.75, 3.33], 8: [4.97, 4.52, 4.3, 4.08, 3.87, 3.66, 3.24], 9: [4.64, 4.3, 4.13, 3.96, 3.8, 3.63, 3.31], 10: [4.51, 4.18, 4.02, 3.86, 3.7, 3.54, 3.23], 11: [4.39, 4.07, 3.91, 3.76, 3.61, 3.46, 3.14], 12: [4.27, 3.95, 3.8, 3.64, 3.5, 3.34, 3.02], 13: [4.14, 3.84, 3.69, 3.54, 3.4, 3.24, 2.93], 14: [4.02, 3.72, 3.59, 3.44, 3.3, 3.15, 2.84], 15: [3.88, 3.61, 3.47, 3.33, 3.19, 3.04, 2.74], 16: [3.76, 3.5, 3.36, 3.23, 3.08, 2.94, 2.65], 17: [3.64, 3.39, 3.25, 3.12, 2.98, 2.84, 2.56], 18: [3.64, 3.39, 3.25, 3.12, 2.98, 2.84, 2.56] },
+    K: { 6: [5.54, 5.04, 4.79, 4.54, 4.3, 4.05, 3.59], 7: [5.34, 4.86, 4.62, 4.38, 4.15, 3.92, 3.48], 8: [5.16, 4.69, 4.45, 4.23, 4.0, 3.78, 3.35], 9: [4.77, 4.41, 4.24, 4.06, 3.89, 3.72, 3.4], 10: [4.59, 4.25, 4.08, 3.91, 3.75, 3.59, 3.26], 11: [4.42, 4.09, 3.93, 3.77, 3.62, 3.45, 3.13], 12: [4.24, 3.93, 3.78, 3.63, 3.49, 3.34, 3.03], 13: [4.08, 3.79, 3.65, 3.51, 3.37, 3.22, 2.91], 14: [4.06, 3.77, 3.63, 3.49, 3.35, 3.2, 2.89], 15: [4.06, 3.77, 3.63, 3.49, 3.35, 3.2, 2.89], 16: [4.06, 3.77, 3.63, 3.49, 3.35, 3.2, 2.89], 17: [4.06, 3.77, 3.63, 3.49, 3.35, 3.2, 2.89], 18: [4.06, 3.77, 3.63, 3.49, 3.35, 3.2, 2.89] },
+  },
+};
+
 
 // FitBack 2023: yaş → [P5, P10, P20, P30, P40, P50, P60, P70, P80, P90, P95] (6–18 yaş)
 const FITBACK = {
@@ -72,25 +83,6 @@ const ABD_SINAV = {
   },
 };
 
-// Genç tenisçi havuzlanmış ortalamaları (U10 = 9 yaş, U12 = 11 yaş …)
-const TENIS = {
-  'CMJ (cm)': {
-    E: { 9: 21.58, 10: 22.95, 11: 30.05, 12: 29.59, 13: 31.26, 14: 36.18, 15: 34.68, 16: 39.07, 17: 38.12 },
-    K: { 10: 24.13, 11: 29.13, 12: 28.80, 13: 28.48, 14: 31.99, 15: 26.87, 16: 35.70, 17: 31.13 },
-  },
-  '10 m sürat (sn)': {
-    E: { 9: 2.49, 10: 2.13, 11: 2.03, 12: 1.97, 13: 1.97, 14: 1.86, 15: 1.90, 16: 1.82, 17: 1.77 },
-    K: { 9: 2.29, 10: 2.18, 11: 2.03, 12: 2.03, 13: 2.02, 14: 1.97, 16: 1.95, 17: 1.96 },
-  },
-  '20 m sürat (sn)': {
-    E: { 7: 4.32, 8: 4.14, 10: 3.77, 11: 3.61, 12: 3.52, 13: 3.48, 14: 3.24, 15: 3.30, 16: 3.11, 17: 3.09 },
-    K: { 7: 4.42, 8: 4.19, 9: 4.04, 10: 3.76, 11: 3.63, 12: 3.57, 13: 3.66, 14: 3.44, 15: 3.72, 16: 3.51, 17: 3.38 },
-  },
-  '505 çeviklik (sn)': {
-    E: { 7: 3.05, 8: 2.95, 9: 2.78, 10: 2.66, 11: 2.61, 12: 2.89, 14: 2.88, 15: 2.83, 16: 2.97 },
-    K: { 7: 3.10, 8: 2.97, 9: 2.83, 10: 2.73, 11: 2.65, 12: 2.88, 14: 3.15, 15: 3.20 },
-  },
-};
 
 // Léger 20 m mekik koşusunda kademe başına mekik sayısı
 const MEKIK_SAYISI = [0, 7, 8, 8, 9, 9, 10, 10, 11, 11, 11, 12, 12, 13, 13, 13, 14, 14, 15, 15, 16, 16];
@@ -133,7 +125,7 @@ function yuzdelikBul(deger, noktalar, yuzdelikler, dusukIyi) {
   return null;
 }
 
-export const normVarMi = (test) => !!(FITBACK[test] || EUROFIT[test] || ABD[test] || ABD_SINAV[test] || TENIS[test]);
+export const normVarMi = (test) => !!(FITBACK[test] || DMT[test] || EUROFIT[test] || ABD[test] || ABD_SINAV[test]);
 
 /**
  * Test sonucunu norma göre değerlendirir.
@@ -149,23 +141,25 @@ export function normDegerlendir(test, deger, kisi, tarih) {
   // Yüzdelik tabloları
   const adaylar = [
     [FITBACK[test], P_FITBACK, 'fitback'],
+    [DMT[test], P_DMT, 'dmt'],
     [EUROFIT[test], P_EUROFIT, 'eurofit'],
     [ABD[test], P_ABD, 'abd'],
     [ABD_SINAV[test], P_ABD_SINAV, 'abd'],
   ];
+  const dusukIyi = /\(sn\)/.test(test);
   for (const [tablo, yuzdelikler, kaynak] of adaylar) {
     const satir = tablo?.[cins]?.[yas];
     if (!satir) continue;
     let v = deger;
     if (test === BEEP_TEST) v = beepDakika(deger);
     if (test === 'Otur-uzan (cm)') v = deger - BIZIM_OTUR_UZAN_AYAK + (kaynak === 'eurofit' ? 15 : 23);
-    const r = yuzdelikBul(v, satir, yuzdelikler, false);
+    const r = yuzdelikBul(v, satir, yuzdelikler, dusukIyi);
     if (!r) continue;
     const no = r.kenar === 'alt' ? 0 : yuzdelikSeviye(r.p);
     // Ortalama (P50), kendi ölçeğimizde gösterilir
     const i50 = yuzdelikler.indexOf(50);
     let ort = satir[i50];
-    ort = Math.round(ort * 10) / 10;
+    ort = dusukIyi ? Math.round(ort * 100) / 100 : Math.round(ort * 10) / 10;
     if (test === 'Otur-uzan (cm)') ort = Math.round((ort + BIZIM_OTUR_UZAN_AYAK - (kaynak === 'eurofit' ? 15 : 23)) * 10) / 10;
     if (test === BEEP_TEST) {
       // P50 dakikasını seviye/mekik sayısına çevir (8/5 → 8,05)
@@ -175,15 +169,6 @@ export function normDegerlendir(test, deger, kisi, tarih) {
     return { tur: 'yuzdelik', kaynak, yas, yuzdelik: r.p, kenar: r.kenar, ustunde: r.p > 50, seviyeNo: no, seviye: SEVIYELER[no], ortalama: ort };
   }
 
-  // Ortalama tabloları (sporcu referansı): genç tenisçi ortalaması kayakçılara uygulanmaz (branşa uygun değil)
-  const ort = kisi.brans === 'Kayak' ? null : TENIS[test]?.[cins]?.[yas];
-  if (ort != null) {
-    const dusukIyi = /\(sn\)/.test(test);
-    const fark = ((deger - ort) / ort) * 100;
-    const iyiYonde = dusukIyi ? -fark : fark;
-    const no = iyiYonde > 10 ? 4 : iyiYonde > 3 ? 3 : iyiYonde >= -3 ? 2 : iyiYonde >= -10 ? 1 : 0;
-    return { tur: 'ortalama', kaynak: 'tenis', yas, farkYuzde: Math.round(fark * 10) / 10, sure: dusukIyi, ustunde: iyiYonde > 0, seviyeNo: no, seviye: SEVIYELER[no], ortalama: ort };
-  }
   return null;
 }
 
@@ -212,13 +197,14 @@ function gosterimDegeri(test, kaynak, v) {
   return (Math.round(v * 100) / 100).toLocaleString('tr-TR');
 }
 
-export const NORMLU_TESTLER = [...new Set([...Object.keys(FITBACK), ...Object.keys(EUROFIT), ...Object.keys(ABD), ...Object.keys(ABD_SINAV), ...Object.keys(TENIS)])];
+export const NORMLU_TESTLER = [...new Set([...Object.keys(FITBACK), ...Object.keys(EUROFIT), ...Object.keys(ABD), ...Object.keys(ABD_SINAV), ...Object.keys(DMT)])];
 
 // Bir test için tüm norm tabloları: [{ kaynak, tur, basliklar, satirlar: { E: [[yas, [..]]], K: [...] } }]
 export function normTablolari(test) {
   const l = [];
   for (const [tablo, yuzdelikler, kaynak] of [
     [FITBACK[test], P_FITBACK, 'fitback'],
+    [DMT[test], P_DMT, 'dmt'],
     [EUROFIT[test], P_EUROFIT, 'eurofit'],
     [ABD[test], P_ABD, 'abd'],
     [ABD_SINAV[test], P_ABD_SINAV, 'abd'],
@@ -231,15 +217,6 @@ export function normTablolari(test) {
         .sort((a, b) => a[0] - b[0]);
     }
     l.push({ kaynak, tur: 'yuzdelik', basliklar: yuzdelikler.map((p) => `P${p}`), yuzdelikler, satirlar });
-  }
-  if (TENIS[test]) {
-    const satirlar = {};
-    for (const c of ['E', 'K']) {
-      satirlar[c] = Object.entries(TENIS[test][c] || {})
-        .map(([yas, v]) => [Number(yas), [gosterimDegeri(test, 'tenis', v)]])
-        .sort((a, b) => a[0] - b[0]);
-    }
-    l.push({ kaynak: 'tenis', tur: 'ortalama', basliklar: ['Ortalama'], satirlar });
   }
   return l;
 }
