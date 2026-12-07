@@ -5,7 +5,8 @@ import { db } from '../firebase';
 import { KURUM_ID, MARKA } from '../config/marka';
 import { TIP_ADI, HEDEF_ADI, yasHesapla } from '../veri';
 import { TARAF_ADI, sayiGoster, degerGoster } from '../testler/tanimlar';
-import { testSatirlari, testTarihleri, grafikNoktalari, antrenmanOzeti, degisimMetni, TEST_ACIKLAMA } from './model';
+import { testSatirlari, testTarihleri, testOturumlari, grafikNoktalari, antrenmanOzeti, degisimMetni, TEST_ACIKLAMA } from './model';
+import { useTestOturumAyari } from './testOturumAyari';
 import { normDegerlendir, normMetni, KAYNAKLAR } from '../testler/normlar';
 import { bugun, gunEkle, gunFarki } from '../program/model';
 import { posturleriGetir } from '../postur/PosturSekmesi';
@@ -85,17 +86,33 @@ export default function RaporSekmesi({ kisi, yapan }) {
   }, [kisi.id]);
 
   const tarihler = useMemo(() => (veri ? testTarihleri(veri.testler) : []), [veri]);
+  // Aynı test oturumundaki (ör. 10 ve 24 Kasım) ölçümler tek test: seçimler oturumun son ölçüm tarihi
+  const [oturumAyari, oturumBaslangicEkle, oturumBaslangicSil] = useTestOturumAyari();
+  const oturumlar = useMemo(() => (oturumAyari ? testOturumlari(tarihler, oturumAyari.baslangiclar, oturumAyari.capa) : []), [tarihler, oturumAyari]);
+  const oturumAdi = (o) => {
+    const aralik = o.ilk === o.son ? kisa(o.son) : `${kisa(o.ilk)} – ${kisa(o.son)}`;
+    return o.ad ? `${o.ad} · ${aralik}` : aralik;
+  };
+  const oturumOf = (t) => oturumlar.find((o) => o.son === t);
+  // Tablo başlığı için kısa ad: "3. test" ya da "10 Kas – 24 Kas 2026"
+  const oturumKisa = (t) => {
+    const o = oturumOf(t);
+    if (!o) return kisa(t);
+    if (o.ad) return o.ad;
+    return o.ilk === o.son ? kisa(o.son) : `${new Date(o.ilk + 'T00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })} – ${kisa(o.son)}`;
+  };
+  const [yeniBas, setYeniBas] = useState('');
   // Varsayılan tarihler
   useEffect(() => {
-    if (!veri) return;
+    if (!veri || !oturumAyari) return;
     if (mod === 'test') {
-      setB(tarihler[tarihler.length - 1] || '');
-      setA(tarihler.length > 1 ? tarihler[tarihler.length - 2] : '');
+      setB(oturumlar[oturumlar.length - 1]?.son || '');
+      setA(oturumlar.length > 1 ? oturumlar[oturumlar.length - 2].son : '');
     } else {
       setB(bugun());
       setA(gunEkle(bugun(), -28));
     }
-  }, [veri, mod]);
+  }, [veri, mod, oturumlar]);
 
   if (!veri) return <p className="aciklama">Yükleniyor…</p>;
 
@@ -203,7 +220,7 @@ export default function RaporSekmesi({ kisi, yapan }) {
           <legend>Dönem</legend>
           {sporcu && (
             <>
-              <label className="onay-kutusu"><input type="radio" checked={mod === 'test'} onChange={() => setMod('test')} /> <span>İki test gününü karşılaştır</span></label>
+              <label className="onay-kutusu"><input type="radio" checked={mod === 'test'} onChange={() => setMod('test')} /> <span>İki testi karşılaştır</span></label>
               <label className="onay-kutusu"><input type="radio" checked={mod === 'donem'} onChange={() => setMod('donem')} /> <span>Tarih aralığı</span></label>
             </>
           )}
@@ -213,15 +230,40 @@ export default function RaporSekmesi({ kisi, yapan }) {
                 <span>Önceki test</span>
                 <select value={A} onChange={(e) => setA(e.target.value)}>
                   <option value="">— (karşılaştırma yok)</option>
-                  {tarihler.filter((t) => t < B).map((t) => <option key={t} value={t}>{kisa(t)}</option>)}
+                  {oturumlar.filter((o) => o.son < B).map((o) => <option key={o.k} value={o.son}>{oturumAdi(o)}</option>)}
                 </select>
               </label>
               <label className="alan">
                 <span>Son test</span>
                 <select value={B} onChange={(e) => setB(e.target.value)}>
-                  {tarihler.map((t) => <option key={t} value={t}>{kisa(t)}</option>)}
+                  {oturumlar.map((o) => <option key={o.k} value={o.son}>{oturumAdi(o)}</option>)}
                 </select>
               </label>
+              <small className="ipucu">
+                {oturumAyari?.baslangiclar.length
+                  ? 'Test başlangıçları arasındaki ölçümler tek test sayılır; her testin o aralıktaki son ölçümü kullanılır.'
+                  : '3 aylık test dönemindeki ölçümler tek test sayılır. Kendi test başlangıçlarınızı aşağıdan ekleyebilirsiniz.'}
+              </small>
+              {oturumAyari?.yonetici && (
+                <details className="oturum-ayari">
+                  <summary>Test başlangıçları ({oturumAyari?.baslangiclar.length || 0})</summary>
+                  <ul className="sade-liste">
+                    {(oturumAyari?.baslangiclar || []).map((t, i) => (
+                      <li key={t}>
+                        <strong>{i + 1}. test</strong> · {kisa(t)} başlangıç{' '}
+                        <button type="button" className="metin" onClick={() => oturumBaslangicSil(t)}>kaldır</button>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="dugme-satiri">
+                    <input type="date" value={yeniBas} onChange={(e) => setYeniBas(e.target.value)} aria-label="Yeni test başlangıcı" />
+                    <button type="button" className="ikincil kucuk" disabled={!yeniBas} onClick={async () => { await oturumBaslangicEkle(yeniBas); setYeniBas(''); }}>
+                      Yeni test başlangıcı ekle
+                    </button>
+                  </div>
+                  <small className="ipucu">Bütün sporcular için geçerlidir. Örn. 10 Kasım'ı 3. test başlangıcı yaparsanız 10 Kasım ve sonrasındaki ölçümler (bir sonraki başlangıca kadar) 3. test olur.</small>
+                </details>
+              )}
             </>
           ) : (
             <>
@@ -311,7 +353,12 @@ export default function RaporSekmesi({ kisi, yapan }) {
             {sporcu && kisi.brans && <span>Branş <b>{kisi.brans}{kisi.pozisyon ? ' · ' + kisi.pozisyon : ''}</b></span>}
             {!sporcu && kisi.hedef && <span>Hedef <b>{HEDEF_ADI[kisi.hedef]}</b></span>}
             {yas != null && <span>Yaş <b>{yas}</b></span>}
-            {B && <span>{mod === 'test' ? 'Karşılaştırma' : 'Dönem'} <b>{A ? `${kisa(A)} → ` : ''}{kisa(B)}</b></span>}
+            {B && (
+              <span>
+                {mod === 'test' ? 'Karşılaştırma' : 'Dönem'}{' '}
+                <b>{mod === 'test' ? `${A && oturumOf(A) ? `${oturumAdi(oturumOf(A))} → ` : ''}${oturumOf(B) ? oturumAdi(oturumOf(B)) : kisa(B)}` : `${A ? `${kisa(A)} → ` : ''}${kisa(B)}`}</b>
+              </span>
+            )}
           </div>
 
           {!B && <p>Bu dönem için veri yok.</p>}
@@ -334,8 +381,8 @@ export default function RaporSekmesi({ kisi, yapan }) {
                 <thead>
                   <tr>
                     <th>Test</th>
-                    {mod === 'test' && A && <th>{kisa(A)}</th>}
-                    <th>{kisa(B)}</th>
+                    {mod === 'test' && A && <th>{oturumKisa(A)}</th>}
+                    <th>{mod === 'test' ? oturumKisa(B) : kisa(B)}</th>
                     {mod === 'test' && A && <th>Değişim</th>}
                   </tr>
                 </thead>

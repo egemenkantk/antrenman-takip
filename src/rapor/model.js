@@ -33,6 +33,42 @@ const ANTROPOMETRI = new Set(['Boy (cm)', 'Vücut ağırlığı (kg)', 'Bel çev
 const satirAnahtari = (t) => t.test + (t.taraf ? '|' + t.taraf : '');
 export const testTarihleri = (liste) => [...new Set(liste.map((t) => t.tarih))].sort();
 
+// Test oturumları: kurumun belirlediği test başlangıç tarihleri (1., 2., 3. test…) arasındaki ölçümler tek test sayılır.
+// Başlangıç tanımlı değilse 3 aylık test dönemleri (capa'dan) kullanılır. Yalnızca ölçümü olan oturumlar döner;
+// her oturumun "son"u, o oturumdaki en son ölçüm tarihidir (raporda karşılaştırma bu tarihle yapılır).
+const ayEkleR = (t, n) => {
+  const [y, a, g] = t.split('-').map(Number);
+  const d = new Date(Date.UTC(y, a - 1 + n, 1));
+  const son = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(Math.min(g, son)).padStart(2, '0')}`;
+};
+export function testOturumlari(tarihler, baslangiclar = [], capa = null) {
+  const bas = [...new Set(baslangiclar.filter(Boolean))].sort();
+  const anahtar = (t) => {
+    if (bas.length) {
+      let i = -1;
+      for (let j = 0; j < bas.length; j++) if (bas[j] <= t) i = j;
+      return i < 0 ? { k: 'once', sira: 0, ad: 'İlk ölçümler', bas: null } : { k: 'b' + i, sira: i + 1, ad: `${i + 1}. test`, bas: bas[i] };
+    }
+    if (capa) {
+      let n = 0;
+      while (ayEkleR(capa, (n + 1) * 3) <= t) n++;
+      while (ayEkleR(capa, n * 3) > t) n--;
+      return { k: 'd' + n, sira: n, ad: null, bas: ayEkleR(capa, n * 3) };
+    }
+    return { k: t, sira: 0, ad: null, bas: t };
+  };
+  const m = new Map();
+  for (const t of [...tarihler].sort()) {
+    const a = anahtar(t);
+    if (!m.has(a.k)) m.set(a.k, { ...a, ilk: t, son: t, tarihler: [] });
+    const o = m.get(a.k);
+    o.son = t;
+    o.tarihler.push(t);
+  }
+  return [...m.values()];
+}
+
 // Belirtilen tarihe kadar (dahil) en son ölçüm
 function tariheKadar(liste, anahtar, tarih) {
   return liste

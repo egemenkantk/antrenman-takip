@@ -370,3 +370,6 @@ Sporcu Kartı ve Tenis Takip'teki her şey: sporcu listesi, Bugün panosu, progr
 - Mekik/şınav/barfiks: ABD (President's Challenge) — 1 dk protokolüne uyan, açık erişimli daha güncel geniş Avrupa tablosu bulunamadı (SLOfit 60 sn mekik tabloları ek dosyada, erişilemedi).
 - Genç tenisçi ortalamaları kayak branşındaki sporculara uygulanmıyor. Kayak normu: henüz eklenmedi (açık erişimli, yaşa göre tablolu kaynak aranıyor).
 - (Aralık 2026) Genç tenisçi ortalamaları (Axman 2025) tamamen kaldırıldı. 20 m sürat: DMT 6-18 fotoselli normları (Bös ve ark., FoSS Karlsruhe 2014; Z 80–120 → P2/16/31/50/69/84/98; start çizgisi fotoselin 1 m gerisinde). CMJ, 10 m sürat ve 505 çeviklik için şimdilik norm yok.
+
+## Raporda test oturumları (Aralık 2026)
+- "İki testi karşılaştır" artık tarih değil test oturumu seçer (`testOturumlari` rapor/model.js). Kurum `testBaslangiclari` (yönetici, rapor > "Test başlangıçları") varsa başlangıçlar arası ölçümler tek test ("3. test · 10 Kas – 24 Kas"); yoksa 3 aylık test dönemi (`testDonemiBaslangic`). Seçim değeri oturumun son ölçüm tarihi; karşılaştırma mantığı aynı (her testin o tarihe kadarki son ölçümü).
