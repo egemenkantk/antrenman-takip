@@ -545,7 +545,14 @@ export default function RaporSekmesi({ kisi, yapan }) {
                       <td className="r-sayi">
                         {r.onceki != null ? `${degerGoster(r.test, r.onceki)} → ` : ''}
                         {degerGoster(r.test, r.son.deger)}
-                        {!sporcu && r.onceki != null && r.bilgi.iyi === 'dusuk' && r.son.deger < r.onceki && <span className="r-artı"> ↓</span>}
+                        {/* Yön simgesi ve değişim miktarı; iyi/kötü yorumu yok (nötr renk) */}
+                        {r.onceki != null && Math.abs(r.son.deger - r.onceki) > 1e-9 && (
+                          <span className="r-notr">
+                            {' '}
+                            {r.son.deger > r.onceki ? '▲' : '▼'} {sayiGoster(Math.abs(Math.round((r.son.deger - r.onceki) * 10) / 10))}
+                          </span>
+                        )}
+                        {r.onceki != null && Math.abs(r.son.deger - r.onceki) <= 1e-9 && <span className="r-notr"> =</span>}
                       </td>
                     </tr>
                   ))}
