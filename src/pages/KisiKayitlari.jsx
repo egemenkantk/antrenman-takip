@@ -15,7 +15,7 @@ async function altListe(kisiId, ad) {
 
 const sayiGoster = (v, b = 2) => (v == null ? '—' : String(Math.round(v * 10 ** b) / 10 ** b).replace('.', ','));
 
-const TARAF = { sag: 'Sağ', sol: 'Sol' };
+const TARAF = { sag: 'Sağ', sol: 'Sol', cift: 'Çift ayak' };
 const KAYNAK = { performanz: 'Performanz', elle: 'Elle girildi', 'sporcu-karti': 'Sporcu Kartı' };
 
 function SonucDuzenle({ o, onKaydet, onSil, onVazgec }) {

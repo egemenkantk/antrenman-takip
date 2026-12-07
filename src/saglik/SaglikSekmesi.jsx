@@ -4,7 +4,7 @@ import { bugun, kisaTarih } from '../program/model';
 import { tarihGoster } from '../veri';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../firebase';
-import { testBilgisi, sayiGoster, degerGoster, TARAF_ADI as TEST_TARAF } from '../testler/tanimlar';
+import { testBilgisi, sayiGoster, degerGoster, testTaraflari, TARAF_ADI as TEST_TARAF } from '../testler/tanimlar';
 import { ASAMA_ADLARI } from './taslaklar';
 import {
   BOLGELER,
@@ -209,7 +209,7 @@ function AgriTrendi({ kayitlar, baslangic }) {
 function TestKarsilastirma({ testler, adlar, baslangic }) {
   const satirlar = [];
   for (const ad of adlar) {
-    for (const taraf of testBilgisi(ad).tarafli ? ['sag', 'sol'] : [null]) {
+    for (const taraf of testBilgisi(ad).tarafli ? testTaraflari(ad) : [null]) {
       const l = testler.filter((t) => t.test === ad && (t.taraf || null) === taraf).sort((a, b) => a.tarih.localeCompare(b.tarih));
       const once = [...l].reverse().find((t) => t.tarih < baslangic);
       const sonra = [...l].reverse().find((t) => t.tarih >= baslangic);

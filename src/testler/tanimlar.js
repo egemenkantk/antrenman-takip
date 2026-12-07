@@ -95,7 +95,7 @@ export const TEST_ACIKLAMA = {
   'T-test (sn)': 'İleri, yana ve geri hareketlerde çeviklik',
   'Pro-agility (sn)': 'Kısa mesafede hızlı yön değiştirme',
   'Illinois (sn)': 'Engeller arasında çeviklik ve koordinasyon',
-  'Denge (puan)': 'Tek ayak denge puanı (Performanz cihazı); sağ ve sol ayrı',
+  'Denge (puan)': 'Denge puanı (Performanz cihazı); sağ, sol ve çift ayak ayrı',
   'Tek ayak denge (sn)': 'Tek ayak üzerinde kaç saniye dengede kalabildiği; sağ ve sol ayrı',
   'Otur-uzan (cm)': 'Arka bacak ve bel esnekliği',
   'Squat 1RM (kg)': 'Bacak kuvveti (tek tekrarda kaldırılabilen en yüksek ağırlık)',
@@ -117,7 +117,9 @@ export const TEST_ACIKLAMA = {
 };
 
 export const testBilgisi = (ad) => TESTLER[ad] || { ad, kat: 'Diğer', iyi: /\(sn\)/.test(ad) ? 'dusuk' : 'yuksek', tarafli: false };
-export const TARAF_ADI = { sag: 'Sağ', sol: 'Sol' };
+export const TARAF_ADI = { sag: 'Sağ', sol: 'Sol', cift: 'Çift ayak' };
+// Taraflı testin girilebilen tarafları (denge: sağ, sol ve çift ayak)
+export const testTaraflari = (ad) => (ad === 'Denge (puan)' ? ['sag', 'sol', 'cift'] : ['sag', 'sol']);
 
 // "15,97" → 15.97
 // Beep test "seviye/mekik" biçiminde girilir (8/5); sıralama doğru olsun diye 8,05 olarak saklanır

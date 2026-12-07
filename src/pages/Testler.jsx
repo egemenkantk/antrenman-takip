@@ -7,7 +7,7 @@ import { CihazDegisimleri } from '../testler/cihaz';
 import NormTablosu from '../testler/NormTablosu';
 import { gruplariGetir } from '../gruplar/veri';
 import { bugun } from '../program/model';
-import { TEST_KATEGORILERI, TESTLER, TARAF_ADI, sayiyaCevir, sayiGoster, degerCevir, BEEP_TEST } from '../testler/tanimlar';
+import { TEST_KATEGORILERI, TESTLER, TARAF_ADI, testTaraflari, sayiyaCevir, sayiGoster, degerCevir, BEEP_TEST } from '../testler/tanimlar';
 import { sonuclariKaydet } from '../testler/veri';
 import { raporuOku, pdfMetinOgeleri } from '../testler/performanz';
 
@@ -33,7 +33,7 @@ function TestGunu({ kisiler, gruplar, ben, ilk }) {
   }, [grup, secilenler, kisiler, gruplar]);
 
   // Taraflı testte sağ/sol, makine seviyeli testte (Gravity pull up) değer + seviye sütunu
-  const sutunlar = testler.flatMap((t) => (TESTLER[t]?.tarafli ? [[t, 'sag'], [t, 'sol']] : TESTLER[t]?.seviyeli ? [[t, null], [t, 'seviye']] : [[t, null]]));
+  const sutunlar = testler.flatMap((t) => (TESTLER[t]?.tarafli ? testTaraflari(t).map((x) => [t, x]) : TESTLER[t]?.seviyeli ? [[t, null], [t, 'seviye']] : [[t, null]]));
   const sutunAdi = (taraf) => (taraf === 'seviye' ? ' · seviye' : taraf ? ` · ${TARAF_ADI[taraf]}` : '');
   const adaylar = kisiler.filter(
     (k) => k.aktif !== false && !secilenler.includes(k.id) && ara.trim() && normalAd(k.ad).includes(normalAd(ara))

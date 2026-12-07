@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { hataMesaji } from '../auth/hesap';
 import { bugun } from '../program/model';
-import { TEST_KATEGORILERI, TEST_ACIKLAMA, TARAF_ADI, sayiyaCevir, degerCevir, BEEP_TEST } from './tanimlar';
+import { TEST_KATEGORILERI, TEST_ACIKLAMA, TARAF_ADI, testTaraflari, sayiyaCevir, degerCevir, BEEP_TEST } from './tanimlar';
 
 // Kişi kartında Sporcu Kartı tarzı test girişi: kategori başlıkları altında tüm testler,
 // her testin kısa açıklaması; boş bırakılan testler kaydedilmez.
@@ -23,7 +23,7 @@ export default function TestGunuFormu({ ilkTarih, mevcut = [], plan = [], kullan
     const l = [];
     for (const [, testler] of TEST_KATEGORILERI) {
       for (const [ad, , tarafli, seviyeli] of testler) {
-        for (const taraf of tarafli ? ['sag', 'sol'] : [null]) {
+        for (const taraf of tarafli ? testTaraflari(ad) : [null]) {
           const v = degerCevir(ad, d[`${ad}|${taraf}`]);
           if (v == null) continue;
           const sv = seviyeli ? sayiyaCevir(d[`${ad}|seviye`]) : null;
@@ -74,7 +74,7 @@ export default function TestGunuFormu({ ilkTarih, mevcut = [], plan = [], kullan
                 {TEST_ACIKLAMA[ad] && <small>{TEST_ACIKLAMA[ad]}</small>}
                 <div className="test-kutular">
                   {tarafli
-                    ? ['sag', 'sol'].map((t) => kutu(`${ad}|${t}`, TARAF_ADI[t]))
+                    ? testTaraflari(ad).map((t) => kutu(`${ad}|${t}`, TARAF_ADI[t]))
                     : kutu(`${ad}|null`, 'Değer')}
                   {seviyeli && kutu(`${ad}|seviye`, 'Seviye')}
                 </div>

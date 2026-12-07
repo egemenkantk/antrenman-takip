@@ -8,7 +8,7 @@ import { hataMesaji } from '../auth/hesap';
 import { kisiGuncelle, tarihGoster, BRANSLAR, HEDEFLER } from '../veri';
 import { bugun, gunEkle, kisaTarih } from '../program/model';
 import { ayEkle } from '../paket/model.js';
-import { TEST_KATEGORILERI, TESTLER, TARAF_ADI, testBilgisi, testSirasi, degerGoster } from './tanimlar';
+import { TEST_KATEGORILERI, TESTLER, TARAF_ADI, testTaraflari, testBilgisi, testSirasi, degerGoster } from './tanimlar';
 import { kisininSonuclari } from './veri';
 const BEEP = 'Beep test (seviye/mekik)';
 import { normDegerlendir, normMetni, normVarMi, KAYNAKLAR } from './normlar';
@@ -545,7 +545,7 @@ export function TestVerileri({ kisiler, gruplar, subeler }) {
         ))}
       </div>
       <div className="filtreler">
-        <select value={test} onChange={(e) => setTest(e.target.value)} aria-label="Test" disabled={!secenekler.length}>
+        <select value={test} onChange={(e) => { setTest(e.target.value); if (!testTaraflari(e.target.value).includes(taraf)) setTaraf('sag'); }} aria-label="Test" disabled={!secenekler.length}>
           {!secenekler.length && <option value={test}>Henüz test verisi yok</option>}
           {[...TEST_KATEGORILERI.map(([kat]) => kat), 'Diğer'].map((kat) => {
             const l = secenekler.filter((t) => (TUM.includes(t) ? testBilgisi(t).kat : 'Diğer') === kat);
@@ -558,8 +558,7 @@ export function TestVerileri({ kisiler, gruplar, subeler }) {
         </select>
         {tarafli && (
           <select value={taraf} onChange={(e) => setTaraf(e.target.value)} aria-label="Taraf">
-            <option value="sag">Sağ</option>
-            <option value="sol">Sol</option>
+            {testTaraflari(test).map((t) => <option key={t} value={t}>{TARAF_ADI[t]}</option>)}
           </select>
         )}
         <select value={aralik} onChange={(e) => setAralik(e.target.value)} aria-label="Tarih aralığı">

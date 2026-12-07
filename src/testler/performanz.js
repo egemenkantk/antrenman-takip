@@ -159,7 +159,7 @@ export function raporuOku(hamOgeler) {
   } else if (/drop jump/.test(t)) {
     sonucNesnesi.olcumler.push({ test: 'Drop jump RSI', deger: sonuc, ana: true });
   } else if (/denge/.test(t)) {
-    const taraf = /sağ/.test(t) ? 'sag' : /sol/.test(t) ? 'sol' : null;
+    const taraf = /sağ/.test(t) ? 'sag' : /sol/.test(t) ? 'sol' : /çift|cift|iki ayak|bilateral/.test(t) ? 'cift' : null;
     const bolgeler = {};
     for (const m of tumMetin.matchAll(/Bölge\s+([A-Z])\s*\(%\s*([\d,]+)\)/g)) bolgeler[m[1]] = sayiyaCevir(m[2]);
     const duz = tumMetin.replace(/\s+/g, ' ');
