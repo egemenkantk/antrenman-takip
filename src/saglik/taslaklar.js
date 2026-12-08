@@ -294,17 +294,65 @@ export const SAKATLIK_TASLAKLARI = [
 export const BRANS_TASLAKLARI = [
   {
     ad: 'Kayak',
-    anaKaslar: 'Ön ve arka uyluk, kalça (özellikle orta kalça), gövde, baldır',
+    anaKaslar:
+      'Ön uyluk (quadriceps), arka uyluk (hamstring), kalça kasları (özellikle orta kalça ve kalçanın dış rotatorları), iç uyluk (addüktörler), gövde (karın, bel, yan karın), baldır ve ayak bileği çevresi.',
     kasCalismaSekli:
-      'Dönüşlerde uzun süreli izometrik ve eksantrik kasılma (dizler bükülü pozisyonda), sürekli denge düzeltmeleri; hız disiplinlerinde yüksek kuvvet altında uzun süre pozisyon koruma.',
-    enerjiSistemleri: 'Bir iniş genellikle 40 sn – 2,5 dk: anaerobik glikolitik ağırlıklı, aerobik kapasite toparlanma ve günlük çok iniş için önemli.',
-    sikSakatliklar: 'Ön çapraz bağ ve diz bağları, omuz (düşme), bel',
-    oncelikliTestler: ['CMJ (cm)', 'Bosco skoru (cm)', 'Bosco · yorgunluk indeksi (%)', 'Denge (puan)', 'Squat 1RM (kg)'],
-    sezonYapisi: 'Kış yarış sezonu; yaz-sonbahar hazırlık (kuvvet ve kapasite), sezon içi bakım kuvveti.',
+      '• Dönüşlerde dizler bükülüyken uzun süreli izometrik ve eksantrik (frenleyici) kasılma; yük yavaş ama çok kuvvetli.\n' +
+      '• Yükün büyük kısmı dış bacakta: tek bacakta kuvvet üretirken kalça–diz–ayak eksenini korumak gerekir.\n' +
+      '• Gövde, titreşim altında öne eğilme, yana eğilme ve dönmenin bir arada olduğu yükleri taşır; bacaklar çalışırken gövde sabit kalmalı.\n' +
+      '• Slalomda hızlı ritim ve reaktif kuvvet; hız disiplinlerinde (iniş, süper G) yüksek kuvvet altında uzun süre pozisyon koruma.',
+    enerjiSistemleri:
+      'Bir iniş genellikle 40 sn – 2,5 dk sürer: anaerobik glikolitik sistem ağırlıklı. Aerobik kapasite yarış sonucunu tek başına belirlemez, ama inişler arası toparlanma, günde çok iniş ve antrenman yükünü kaldırmak için temeldir.',
+    sikSakatliklar:
+      '• Travmatik: en sık diz (ön çapraz bağ, iç yan bağ), sonra omuz (düşme). Ön çapraz bağ mekanizmaları: kayağın iç kenara takılıp dizin içe çökmesi, geriye ağırlıkla yere iniş, kar sabanı pozisyonunda düşme; botun kaval kemiğini öne itmesi. Kayakta kızlarla erkekler arasında ön çapraz bağ riski belirgin farklı değil.\n' +
+      '• Aşırı kullanım: en sık diz (patellar tendon; büyüme döneminde Osgood-Schlatter), sonra bel ve kalça. 13–15 yaş İsviçreli kayakçıların yaklaşık yarısında son bir yılda dize bağlı aşırı kullanım şikâyeti görülmüş.\n' +
+      '• Geç olgunlaşan çocuklarda daha ağır sakatlıklar görülebiliyor.',
+    sakatlikOnleme:
+      '• Haftada en az 1 kez ~20 dk önleme bloğu (İsviçre ISPAInt programı; U16 kayakçılarda diz ve bel şikâyetlerini azalttı): Nordic hamstring ve dinamik köprü (eksantrik arka uyluk), tek bacak derin squat (diz–kalça ekseni), dinamik plank ve deadbug köprüsü (gövde).\n' +
+      '• İniş ve tek bacak kontrolü: diz içe çökmeden tek ayak iniş, yana sıçrayıp tutma, tek bacakta denge.\n' +
+      '• Gövde kuvveti ve öne–arkaya dengesi: yetersiz ya da dengesiz gövde kuvveti genç kayakçılarda ön çapraz bağ sakatlığıyla ilişkili bulunmuş.\n' +
+      '• Drop jump\'ta kısa temas süresi ve yüksek RSI, genç kayakçılarda daha düşük sakatlık riskiyle ilişkili; reaktif kuvvet hem performans hem korunma için.\n' +
+      '• Büyüme atağında diz ve bel şikâyetini düzenli sor; o dönemde sıçrama hacmini ve yükü ayarla.',
+    oncelikliTestler: [
+      'CMJ (cm)',
+      'Drop jump RSI',
+      'Tek ayak CMJ (cm)',
+      'Durarak uzun atlama (cm)',
+      'Bosco skoru (cm)',
+      'Bosco · yorgunluk indeksi (%)',
+      'Denge (puan)',
+      'Squat 1RM (kg)',
+      'Boy (cm)',
+      'Vücut ağırlığı (kg)',
+    ],
+    sezonYapisi:
+      '• Kış yarış sezonu (yaklaşık Aralık–Mart/Nisan).\n' +
+      '• Sezon sonu: 2–4 hafta aktif dinlenme ve sezon sonrası test.\n' +
+      '• Yaz–sonbahar hazırlık: önce genel kuvvet ve kapasite, sonra maksimal ve eksantrik kuvvet, güç ve tekrarlı sıçrama dayanıklılığı.\n' +
+      '• Kar kampları başlayınca kuru antrenman hacmi düşer; sezon boyunca haftada 1–2 kısa bakım kuvveti ve önleme bloğu sürer.\n' +
+      '• Test: en az sezon öncesi (sonbahar) ve sezon sonrası. İsviçre Kayak Federasyonu U16 kayakçılarını her yıl aynı test bataryasıyla ölçüyor.',
     oncelikler:
-      'Maksimal ve eksantrik bacak kuvveti, izometrik dayanıklılık (dizler bükülü), tekrarlı sıçrama dayanıklılığı (Bosco), tek bacak denge ve iniş kontrolü, gövde.',
-    yasNotlari: '',
+      '1. Maksimal ve eksantrik bacak kuvveti (squat, tek bacak çalışmaları, Nordic hamstring).\n' +
+      '2. Dizler bükülüyken izometrik dayanıklılık (duvar oturuşu, uzun tutuşlu split squat).\n' +
+      '3. Reaktif kuvvet ve tekrarlı sıçrama dayanıklılığı (drop jump, 60–90 sn sıçrama serileri; İsviçre testinde 90 sn kutu sıçraması var).\n' +
+      '4. Tek bacak denge ve iniş kontrolü.\n' +
+      '5. Gövde kuvveti: öne ve arkaya dengeli, dönmeye karşı direnç.\n' +
+      '6. Koordinasyon ve çeviklik (özellikle U12–U14).',
+    yasNotlari:
+      '• Kayak geç uzmanlaşılan bir branş: zirve performans kadınlarda ~26, erkeklerde ~28 yaş. Küçük yaşta çok yönlü gelişim öncelikli.\n' +
+      '• U12 (≈9–11 yaş): koordinasyon, çeviklik, sıçrama becerisi, farklı sporlar; vücut ağırlığıyla kuvvet ve doğru teknik.\n' +
+      '• U14 (12–13 yaş): temel kuvvet hareketlerinde (squat, kalça menteşe, tek bacak) teknik ve iniş mekaniği. Büyüme atağını izlemek için boyu 2–3 ayda bir ölç.\n' +
+      '• Büyüme atağı (kızlarda ~12, erkeklerde ~13,5–14 yaş): sinir-kas kontrolü geçici olarak bozulabilir, diz ve bel şikâyetleri artar. Sıçrama hacmini ve yükü ayarla. Test sonuçlarını yaşın yanında olgunlaşmaya göre de yorumla; geç olgunlaşan çocuk geride görünebilir. İsviçre verilerinde her yaş grubunda göreli yaş etkisi var (yılın başında doğanlar öne çıkıyor).\n' +
+      '• U16–U18 (14–17 yaş): maksimal ve eksantrik kuvvet, güç ve anaerobik dayanıklılık belirgin gelişir; dirençli antrenman yükü kademeli artırılır.\n' +
+      '• U21: yetişkin programına geçiş; ağır eksantrik ve maksimal kuvvet çalışmaları.',
     kaynaklar: [
+      { ad: 'Gorski T. ve ark. (2014) Genç İsviçreli alp kayakçılarının antropometrik ve fiziksel profili (2004–2011), Int J Sports Physiol Perform 9:108', url: 'https://boris.unibe.ch/62444' },
+      { ad: 'Müller L. ve ark. (2017) Genç alp kayakçılarında fiziksel uygunluk, olgunlaşma ve sakatlık, Front Physiol 8:656', url: 'https://www.frontiersin.org/articles/10.3389/fphys.2017.00656/full' },
+      { ad: 'Schoeb T. ve ark. (2022) ISPAInt: U16 kayakçılar için sakatlık önleme programı, Front Physiol 13:826212', url: 'https://www.frontiersin.org/articles/10.3389/fphys.2022.826212/full' },
+      { ad: '13–15 yaş alp kayakçılarında dize bağlı aşırı kullanım şikâyetleri ve MR bulguları (108 sporcu)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7264838' },
+      { ad: 'Alp kayak yarışında sakatlıklar: epidemiyoloji, mekanizmalar ve önleme (derleme)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6537318' },
+      { ad: 'Steidl-Müller L. ve ark. (2021) 10–18 yaş kayakçılarda gövde fleksiyon/ekstansiyon kuvvet oranı referansları', url: 'https://link.springer.com/article/10.1007/s42978-021-00114-4' },
+      { ad: 'Swiss-Ski Power Test (2024) test tanımı', url: 'https://swiss-ski.ch/fileadmin/user_upload/www.swiss-ski.ch/landingpages/power_test/2024_Testbeschreibung_Swiss-Ski_Power-Test_SkiAlpin_DE.pdf' },
       { ad: 'Turnbull J. ve ark. (2009) Alp disiplini kayağın fizyolojisi, Scand J Med Sci Sports', url: 'https://research.bond.edu.au/en/publications/physiology-of-alpine-skiing/' },
       { ad: 'Hydren J. ve ark. (2013) Alp disiplini kayak yarışı için kuvvet ve kondisyon, Strength Cond J', url: 'https://www.bisp-surf.de/Record/PU201304003003' },
     ],

@@ -1,0 +1,31 @@
+# Bakım: bir branş profilini koddaki güncel taslakla değiştirir (eskisi yedeklenir, yeni içerik taslak olarak gelir).
+name: Branş profili güncelle (bakım)
+
+on:
+  workflow_dispatch:
+    inputs:
+      brans:
+        description: 'Branş adı (örn. Kayak)'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci --prefix functions
+      - name: Güncelle
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          BRANS: ${{ inputs.brans }}
+        run: |
+          echo "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          node scripts/brans-guncelle.cjs
+          rm -f "$RUNNER_TEMP/sa.json"

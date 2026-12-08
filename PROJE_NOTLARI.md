@@ -373,3 +373,9 @@ Sporcu Kartı ve Tenis Takip'teki her şey: sporcu listesi, Bugün panosu, progr
 
 ## Raporda test oturumları (Aralık 2026)
 - "İki testi karşılaştır" artık tarih değil test oturumu seçer (`testOturumlari` rapor/model.js). Kurum `testBaslangiclari` (yönetici, rapor > "Test başlangıçları") varsa başlangıçlar arası ölçümler tek test ("3. test · 10 Kas – 24 Kas"); yoksa 3 aylık test dönemi (`testDonemiBaslangic`). Seçim değeri oturumun son ölçüm tarihi; karşılaştırma mantığı aynı (her testin o tarihe kadarki son ölçümü).
+
+
+## Branş profilleri (Aralık 2026)
+- Branş profiline "Sakatlık önleme" alanı eklendi; çok satırlı alanlar madde madde görünür.
+- Kayak profili kaynaklı olarak dolduruldu (Gorski 2014, Müller 2017, ISPAInt 2022, Swiss-Ski Power Test vb.).
+- Mevcut bir profili koddaki taslakla değiştirmek için: Actions → "Branş profili güncelle (bakım)" (brans: Kayak). Eski belge brans_yedekleri koleksiyonuna yedeklenir, yeni içerik taslak olarak gelir.

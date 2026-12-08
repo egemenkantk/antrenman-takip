@@ -272,6 +272,7 @@ const BRANS_ALANLARI = [
   ['kasCalismaSekli', 'Kas çalışma şekli'],
   ['enerjiSistemleri', 'Enerji sistemleri'],
   ['sikSakatliklar', 'Sık sakatlıklar'],
+  ['sakatlikOnleme', 'Sakatlık önleme'],
   ['sezonYapisi', 'Sezon yapısı'],
   ['oncelikler', 'Antrenman öncelikleri'],
   ['yasNotlari', 'Yaş grubuna göre notlar'],
@@ -308,7 +309,7 @@ function BransFormu({ ilk, onKaydet, onVazgec }) {
       <h3>{ilk ? `${ilk.ad} profilini düzenle` : 'Yeni branş profili'}</h3>
       <label className="alan"><span>Branş</span><input value={f.ad} disabled={!!ilk} onChange={(e) => setF({ ...f, ad: e.target.value })} /></label>
       {BRANS_ALANLARI.map(([k, ad]) => (
-        <label key={k} className="alan"><span>{ad}</span><textarea rows={2} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></label>
+        <label key={k} className="alan"><span>{ad}</span><textarea rows={Math.min(10, Math.max(2, (f[k].match(/\n/g) || []).length + 2))} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></label>
       ))}
       <div className="alan">
         <span>Öncelikli testler (kişinin Testler sekmesinde önerilir)</span>
@@ -328,7 +329,7 @@ export function BransProfili({ b }) {
   return (
     <div className="brans-profili">
       {BRANS_ALANLARI.filter(([k]) => b[k]).map(([k, ad]) => (
-        <p key={k}><strong>{ad}:</strong> {b[k]}</p>
+        <p key={k}><strong>{ad}:</strong>{b[k].includes('\n') ? '\n' : ' '}{b[k]}</p>
       ))}
       {b.oncelikliTestler?.length > 0 && <p><strong>Öncelikli testler:</strong> {b.oncelikliTestler.join(', ')}</p>}
       <Kaynaklar l={b.kaynaklar} />

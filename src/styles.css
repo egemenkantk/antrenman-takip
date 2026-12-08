@@ -548,7 +548,7 @@ small.sakatlik-uyari { cursor: default; }
 .agri-cubuklari .yuksek i { background: #c8341f; }
 .agri-cubuklari small { font-size: 0.68rem; color: var(--soluk); }
 .rpe-secici.agri .rpe-btn.yuksek.secili { background: #c8341f; border-color: #c8341f; }
-.brans-profili p { margin: 4px 0; font-size: 0.9rem; }
+.brans-profili p { margin: 6px 0; font-size: 0.9rem; white-space: pre-line; }
 .brans-ozet { margin-bottom: 12px; }
 .brans-ozet summary { cursor: pointer; }
 .brans-test { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 10px; padding: 8px 12px; }
