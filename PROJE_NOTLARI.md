@@ -379,3 +379,7 @@ Sporcu Kartı ve Tenis Takip'teki her şey: sporcu listesi, Bugün panosu, progr
 - Branş profiline "Sakatlık önleme" alanı eklendi; çok satırlı alanlar madde madde görünür.
 - Kayak profili kaynaklı olarak dolduruldu (Gorski 2014, Müller 2017, ISPAInt 2022, Swiss-Ski Power Test vb.).
 - Mevcut bir profili koddaki taslakla değiştirmek için: Actions → "Branş profili güncelle (bakım)" (brans: Kayak). Eski belge brans_yedekleri koleksiyonuna yedeklenir, yeni içerik taslak olarak gelir.
+
+## Kişiye özel Gelişim sayfası (Aralık 2026)
+- kisiler.gelisimPortal: true = bu kişiye açık, false = kapalı, yok/null = genel ayar (kurumlar.portal.gelisim). Yalnız yönetici değiştirir (kural + koç yasağı).
+- Ayar: kişinin Testler sekmesinin üstünde. Kural portalGelisimAcik(kisiId) ve functions/portal.js aynı mantığı kullanır.

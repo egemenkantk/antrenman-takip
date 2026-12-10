@@ -107,7 +107,7 @@ async function portalVerisi(db, kisiId) {
     .sort((a, b) => a.tarih.localeCompare(b.tarih));
 
   return {
-    ayarlar: { gelisim: kurum.data()?.portal?.gelisim !== false },
+    ayarlar: { gelisim: k.gelisimPortal === true || (k.gelisimPortal !== false && kurum.data()?.portal?.gelisim !== false) },
     degisiklikler,
     kisi: { id: kisiId, ad: k.ad || '', tip: k.tip || '', brans: k.brans || '', foto: k.foto || '', haftalikSaatler: k.haftalikSaatler || {} },
     gruplar,

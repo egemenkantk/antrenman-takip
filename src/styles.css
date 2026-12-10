@@ -886,3 +886,10 @@ tr.kat-satir th { background: var(--zemin); font: 700 1.05rem 'Barlow Condensed'
 .kisi-grubu { margin: 6px 0 14px; }
 .kisi-grubu-baslik { display: flex; align-items: center; gap: 6px; width: 100%; background: none; border: 0; padding: 6px 2px; font-size: 1.05em; font-weight: 600; color: var(--yazi); cursor: pointer; text-align: left; }
 .kisi-grubu-baslik small { font-weight: 400; color: var(--soluk); }
+
+/* Kişi bazında Gelişim sayfası ayarı */
+.gelisim-portal-ayari { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--cizgi, #E2E6EC); border-radius: 10px; background: var(--yuzey-2, #F7F8FA); }
+.gelisim-portal-ayari .alan { margin: 0; display: flex; align-items: center; gap: 8px; }
+.gelisim-portal-ayari select { width: auto; }
+.gp-durum { font-size: 0.85rem; color: #5A6472; }
+.gp-durum.acik { color: #1F7A4D; font-weight: 600; }

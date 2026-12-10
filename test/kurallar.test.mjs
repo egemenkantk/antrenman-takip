@@ -71,6 +71,20 @@ await env.withSecurityRulesDisabled(async (c) => {
 });
 await t('Gelişim kapalıyken öğrenci test sonuçlarını okuyamaz', assertFails(getDoc(doc(ogr, 'kisiler', 'k1', 'testSonuclari', 't1'))));
 await t('Gelişim kapalıyken koç test sonuçlarını okur', assertSucceeds(getDoc(doc(koc, 'kisiler', 'k1', 'testSonuclari', 't1'))));
+await t('koç kişiye özel Gelişim ayarını değiştiremez', assertFails(updateDoc(doc(koc, 'kisiler', 'k1'), { gelisimPortal: true })));
+await env.withSecurityRulesDisabled(async (c) => {
+  await updateDoc(doc(c.firestore(), 'kisiler', 'k1'), { gelisimPortal: true });
+});
+await t('Gelişim genelde kapalı ama bu kişiye açık: öğrenci okur', assertSucceeds(getDoc(doc(ogr, 'kisiler', 'k1', 'testSonuclari', 't1'))));
+await env.withSecurityRulesDisabled(async (c) => {
+  await setDoc(doc(c.firestore(), 'kurumlar', 'fitkon'), { portal: { gelisim: true } });
+  await updateDoc(doc(c.firestore(), 'kisiler', 'k1'), { gelisimPortal: false });
+});
+await t('Gelişim genelde açık ama bu kişiye kapalı: öğrenci okuyamaz', assertFails(getDoc(doc(ogr, 'kisiler', 'k1', 'testSonuclari', 't1'))));
+await env.withSecurityRulesDisabled(async (c) => {
+  await updateDoc(doc(c.firestore(), 'kisiler', 'k1'), { gelisimPortal: null });
+  await setDoc(doc(c.firestore(), 'kurumlar', 'fitkon'), { portal: { gelisim: false } });
+});
 // ---------- Ek yetkiler ----------
 const koc2 = env.authenticatedContext('u6', { telefon: '+906' }).firestore();
 await env.withSecurityRulesDisabled(async (c) => {

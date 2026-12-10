@@ -38,6 +38,7 @@ function PortalAyarlari() {
         {acik
           ? 'Öğrenci ve veliler kendi test sonuçlarını Gelişim sayfasında görüyor.'
           : 'Gelişim sayfası kapalı: öğrenci ve veliler test sonuçlarını göremez. Sonuçlar silinmez; açtığında yeniden görünür.'}
+        {' '}Tek tek öğrenciler için istisna, kişinin Testler sekmesinden ayarlanır.
       </p>
       {hata && <p className="hata">{hata}</p>}
     </section>

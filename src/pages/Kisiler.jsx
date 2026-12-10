@@ -20,6 +20,7 @@ import {
   tarihGoster,
 } from '../veri';
 import { TestlerSekmesi, KayitlarSekmesi } from './KisiKayitlari';
+import GelisimPortalAyari from '../portal/GelisimPortalAyari';
 import ProgramSekmesi from '../program/ProgramSekmesi';
 import { KisiBecerileri } from '../cimnastik/Beceriler';
 import RaporSekmesi from '../rapor/RaporSekmesi';
@@ -466,6 +467,7 @@ function KisiKarti({ kisi, subeler, koclar, kullanicilar, yonetici, benim, progr
           />
         </RiskliKaliplar.Provider>
       )}
+      {sekme === 'testler' && yonetici && <GelisimPortalAyari kisi={kisi} onDegisti={onDegisti} />}
       {sekme === 'testler' && kisi.tip === 'sporcu' && kisi.brans && <BransTestOnerisi brans={kisi.brans} kisiId={kisi.id} />}
       {sekme === 'testler' && <TestlerSekmesi kisiId={kisi.id} kisi={kisi} duzenleyebilir yapan={benim} onKisiDegisti={onDegisti} />}
       {sekme === 'kayitlar' && <KayitlarSekmesi kisiId={kisi.id} />}

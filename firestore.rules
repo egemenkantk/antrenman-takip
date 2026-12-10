@@ -40,10 +40,15 @@ service cloud.firestore {
     function kisiyeBagli(id) {
       return (rol('ogrenci') || rol('veli')) && id in ben().get('bagliKisiler', []);
     }
-    // Portal ayarı: yönetici "Gelişim" sayfasını kapatırsa öğrenci/veli test sonuçlarını okuyamaz
-    function portalGelisimAcik() {
+    // Portal ayarı: yönetici "Gelişim" sayfasını kapatırsa öğrenci/veli test sonuçlarını okuyamaz.
+    // Kişi bazında istisna: kisiler/{id}.gelisimPortal true (her durumda açık) / false (her durumda kapalı).
+    function genelGelisimAcik() {
       return !exists(/databases/$(database)/documents/kurumlar/fitkon)
         || get(/databases/$(database)/documents/kurumlar/fitkon).data.get('portal', {}).get('gelisim', true) != false;
+    }
+    function portalGelisimAcik(id) {
+      return kisi(id).get('gelisimPortal', null) == true
+        || (kisi(id).get('gelisimPortal', null) != false && genelGelisimAcik());
     }
     function kisiyiYonetebilir(id) { return yonetici() || kisininKocu(id); }
     // Grubun koçu (grup belgesindeki kocIds)
@@ -85,7 +90,7 @@ service cloud.firestore {
             && request.resource.data.aktif == true);
       // Koç kişi kaydını güncelleyebilir ama koç atamasını, aktifliği ve kurumu değiştiremez
       allow update: if yonetici()
-        || (kisininKocu(kisiId) && !degisenler().hasAny(['kocIds', 'grupKocIds', 'aktif', 'kurumId']));
+        || (kisininKocu(kisiId) && !degisenler().hasAny(['kocIds', 'grupKocIds', 'aktif', 'kurumId', 'gelisimPortal']));
       allow delete: if yonetici(); // yalnızca KVKK silme talebinde kullanılır
 
       // Koç/yönetici alanı: sağlık notları, koç iç notları, sakatlık ve fizyo kayıtları
@@ -98,7 +103,7 @@ service cloud.firestore {
 
       // Öğrenci/velinin de görebildiği kayıtlar
       match /testSonuclari/{belge} {
-        allow read: if kisiyiYonetebilir(kisiId) || (kisiyeBagli(kisiId) && portalGelisimAcik());
+        allow read: if kisiyiYonetebilir(kisiId) || (kisiyeBagli(kisiId) && portalGelisimAcik(kisiId));
         allow write: if kisiyiYonetebilir(kisiId);
       }
       match /raporlar/{belge} {
