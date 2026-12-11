@@ -11,6 +11,10 @@ import {
   egzersizleriTopluEkle,
   egzersizleriTopluSil,
   KALIPLAR,
+  GRUPLAR,
+  GRUP_ADI,
+  KALIP_GRUBU,
+  grubuOf,
   KALIP_ADI,
   satirdanAd,
   normal,
@@ -22,7 +26,7 @@ import {
 const videoGecerli = (u) => !u || /^https?:\/\/\S+$/i.test(u.trim());
 
 function EgzersizFormu({ ilk, onKaydet, onSil, onVazgec }) {
-  const [f, setF] = useState({ ad: ilk?.ad || '', kalip: ilk?.kalip || '', video: ilk?.video || '', ipucu: ilk?.ipucu || '', dikkat: ilk?.dikkat || '' });
+  const [f, setF] = useState({ ad: ilk?.ad || '', kalip: ilk?.kalip || '', grup: ilk?.grup || '', video: ilk?.video || '', ipucu: ilk?.ipucu || '', dikkat: ilk?.dikkat || '' });
   const [hata, setHata] = useState('');
   const [bekliyor, setBekliyor] = useState(false);
   return (
@@ -50,6 +54,13 @@ function EgzersizFormu({ ilk, onKaydet, onSil, onVazgec }) {
           <select value={f.kalip} onChange={(e) => setF({ ...f, kalip: e.target.value })}>
             <option value="">Seçilmedi</option>
             {KALIPLAR.map(([k, ad]) => <option key={k} value={k}>{ad}</option>)}
+          </select>
+        </label>
+        <label className="alan">
+          <span>Ana grup</span>
+          <select value={f.grup} onChange={(e) => setF({ ...f, grup: e.target.value })}>
+            <option value="">{KALIP_GRUBU[f.kalip] ? `Kalıba göre (${GRUP_ADI[KALIP_GRUBU[f.kalip]]})` : 'Seçilmedi'}</option>
+            {GRUPLAR.map(([k, ad]) => <option key={k} value={k}>{ad}</option>)}
           </select>
         </label>
         <label className="alan">
@@ -183,6 +194,7 @@ function Egzersizler({ yazabilir, yapan }) {
   const [liste, setListe] = useState(null);
   const [ara, setAra] = useState('');
   const [kalip, setKalip] = useState('');
+  const [grup, setGrup] = useState('');
   const [form, setForm] = useState(null);
   const [iceAl, setIceAl] = useState(false);
   const [secim, setSecim] = useState(null); // null: seçim kapalı, Set: seçili id'ler
@@ -195,9 +207,25 @@ function Egzersizler({ yazabilir, yapan }) {
   const gorunen = useMemo(
     () =>
       (liste || []).filter(
-        (e) => (!kalip || (kalip === '-' ? !e.kalip : e.kalip === kalip)) && (!ara.trim() || normal(e.ad).includes(normal(ara)))
+        (e) =>
+          (!kalip || (kalip === '-' ? !e.kalip : e.kalip === kalip)) &&
+          (!grup || (grup === '-' ? !grubuOf(e) : grubuOf(e) === grup)) &&
+          (!ara.trim() || normal(e.ad).includes(normal(ara)))
       ),
-    [liste, ara, kalip]
+    [liste, ara, kalip, grup]
+  );
+  const grupSayisi = useMemo(() => {
+    const s = {};
+    for (const e of liste || []) s[grubuOf(e) || '-'] = (s[grubuOf(e) || '-'] || 0) + 1;
+    return s;
+  }, [liste]);
+  // Görünenler ana gruplara göre bölümlenir (sıra: itiş, çekiş, diz, kalça, core, diğer, grupsuz)
+  const bolumler = useMemo(
+    () =>
+      [...GRUPLAR, ['-', 'Grubu seçilmemiş']]
+        .map(([k, ad]) => [k, ad, gorunen.filter((e) => (grubuOf(e) || '-') === k)])
+        .filter(([, , l]) => l.length),
+    [gorunen]
   );
 
   if (form) {
@@ -236,6 +264,17 @@ function Egzersizler({ yazabilir, yapan }) {
         {yazabilir && !secim && <button className="ikincil kucuk" onClick={() => setIceAl(true)}>Programlardan içe al</button>}
         {yazabilir && !secim && liste?.length > 0 && <button className="ikincil kucuk" onClick={() => setSecim(new Set())}>Seç ve sil</button>}
       </div>
+      {liste?.length > 0 && (
+        <div className="cip-grubu grup-cipleri" role="group" aria-label="Ana grup">
+          {[['', 'Tümü', liste.length], ...GRUPLAR.map(([k, ad]) => [k, ad, grupSayisi[k] || 0]), ['-', 'Grubu yok', grupSayisi['-'] || 0]]
+            .filter(([k, , n]) => k !== '-' || n > 0)
+            .map(([k, ad, n]) => (
+              <button key={k || 'tum'} className={'cip' + (grup === k ? ' secili' : '')} aria-pressed={grup === k} onClick={() => setGrup(k)}>
+                {ad} <span className="cip-sayi">{n}</span>
+              </button>
+            ))}
+        </div>
+      )}
       {secim && (
         <div className="secim-cubugu-satir">
           <span>{secim.size} seçili</span>
@@ -268,8 +307,11 @@ function Egzersizler({ yazabilir, yapan }) {
           <p>Kütüphane boş. "Programlardan içe al" ile mevcut programlarındaki egzersizleri tek seferde ekleyebilirsin.</p>
         </div>
       )}
+      {bolumler.map(([gk, gad, l]) => (
+      <section key={gk} className="egzersiz-bolumu">
+      {(bolumler.length > 1 || grup) && <h4 className="egzersiz-bolum-baslik">{gad} <span className="aciklama kucuk-yazi">({l.length})</span></h4>}
       <ul className="egzersiz-listesi">
-        {gorunen.map((e) => (
+        {l.map((e) => (
           <li key={e.id}>
             {secim && (
               <input type="checkbox" checked={secim.has(e.id)} onChange={() => sec(e.id)} aria-label={`${e.ad} seç`} />
@@ -285,6 +327,8 @@ function Egzersizler({ yazabilir, yapan }) {
           </li>
         ))}
       </ul>
+      </section>
+      ))}
       {liste && liste.length > 0 && <p className="aciklama kucuk-yazi">{gorunen.length} / {liste.length} egzersiz</p>}
     </div>
   );

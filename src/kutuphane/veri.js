@@ -30,6 +30,39 @@ export const KALIPLAR = [
 ];
 export const KALIP_ADI = Object.fromEntries(KALIPLAR);
 
+// Ana gruplar: kütüphanede hareketleri itiş / çekiş / diz baskın / kalça baskın / core diye ayırmak için.
+// Grup kalıptan gelir; bir egzersizde farklıysa (örn. tek bacak RDL) egzersizin kendi "grup" alanı geçerlidir.
+export const GRUPLAR = [
+  ['itis', 'İtiş'],
+  ['cekis', 'Çekiş'],
+  ['diz', 'Diz baskın'],
+  ['kalca', 'Kalça baskın'],
+  ['core', 'Core'],
+  ['diger', 'Diğer'],
+];
+export const GRUP_ADI = Object.fromEntries(GRUPLAR);
+export const KALIP_GRUBU = {
+  itme: 'itis',
+  cekme: 'cekis',
+  squat: 'diz',
+  tekbacak: 'diz',
+  dizeks: 'diz',
+  mentese: 'kalca',
+  dizfleks: 'kalca',
+  abduktor: 'kalca',
+  adduktor: 'kalca',
+  core: 'core',
+  sicrama: 'diger',
+  sprint: 'diger',
+  tasima: 'diger',
+  mobilite: 'diger',
+  denge: 'diger',
+  kardiyo: 'diger',
+  ayakbilegi: 'diger',
+  diger: 'diger',
+};
+export const grubuOf = (e) => e?.grup || KALIP_GRUBU[e?.kalip] || '';
+
 let onbellek = null;
 export async function egzersizleriGetir(tazele = false) {
   if (onbellek && !tazele) return onbellek;

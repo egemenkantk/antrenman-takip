@@ -383,3 +383,7 @@ Sporcu Kartı ve Tenis Takip'teki her şey: sporcu listesi, Bugün panosu, progr
 ## Kişiye özel Gelişim sayfası (Aralık 2026)
 - kisiler.gelisimPortal: true = bu kişiye açık, false = kapalı, yok/null = genel ayar (kurumlar.portal.gelisim). Yalnız yönetici değiştirir (kural + koç yasağı).
 - Ayar: kişinin Testler sekmesinin üstünde. Kural portalGelisimAcik(kisiId) ve functions/portal.js aynı mantığı kullanır.
+
+## Egzersiz ana grupları (Aralık 2026)
+- kutuphane/veri.js: GRUPLAR (itiş, çekiş, diz baskın, kalça baskın, core, diğer), KALIP_GRUBU eşlemesi, grubuOf(e). Egzersizde "grup" alanı doluysa kalıptan gelen grubu ezer (örn. tek bacak RDL → kalça baskın).
+- Kütüphane listesi gruplara göre başlıklı; üstte grup çipleri (sayılı) filtre.
