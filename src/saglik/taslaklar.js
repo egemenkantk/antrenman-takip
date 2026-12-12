@@ -20,45 +20,140 @@ export const SAKATLIK_TASLAKLARI = [
     ad: 'Ön çapraz bağ (ÖÇB) — ameliyat sonrası',
     bolge: 'Diz',
     aciklama:
-      'Ameliyat sonrası süreç cerrah ve fizyoterapistin protokolüyle yürür. Aşama geçişi takvime göre değil, kriterlere göre yapılır; süre tek başına ölçüt değildir.',
-    testler: ['Tek ayak CMJ (cm)', 'Denge (puan)', '505 çeviklik (sn)'],
+      'Ameliyat sonrası süreci cerrah ve fizyoterapist yönetir; koç onların verdiği sınırlar içinde antrenmanı planlar. Aşamalar takvime göre değil kriterlere göre geçilir, ama greftin korunması ve iyileşmesi için gereken en kısa süreler de gözetilir. Haftalar yalnızca yaklaşık bir çerçevedir. ' +
+      'Spora dönüşte iki kural yeniden sakatlanmayı belirgin azaltır: ameliyattan en az 9 ay geçmesi ve ön uyluk kuvvetinin sağlam bacağın en az %90\'ı olması (9. aya kadar her ay beklemek riski yaklaşık yarıya indiriyor). ' +
+      'Sadece iki bacağı karşılaştırmak yanıltabilir, çünkü sağlam bacak da zayıflamış olabilir; mümkünse sakatlık öncesi test değerleriyle de karşılaştır. ' +
+      'Çocuk ve ergenlerde (büyüme plakaları açıkken) cerrahi teknik ve süreler farklıdır, süreç genellikle daha uzun ve daha temkinlidir; çocuğun ve velinin karara katılması önemlidir.',
+    testler: ['Tek ayak CMJ (cm)', 'Tek ayak denge (sn)', 'Denge (puan)', 'Drop jump RSI', '505 çeviklik (sn)', 'Squat 1RM (kg)'],
     asamalar: [
       a(
-        'Koruma',
-        ['Şişliği kontrol altında tutmak', 'Tam diz düzlüğüne (ekstansiyon) ulaşmak', 'Ön uyluk (quadriseps) aktivasyonu', 'Topallamadan yürümek'],
-        ['Şişlik çok az', 'Tam diz düzlüğü var', 'Düz bacak kaldırırken diz bükülmüyor', 'Destek almadan normal yürüyüş', 'Fizyoterapist onayı'],
-        ['Sıçrama ve iniş', 'Koşu, sprint, yön değişimi', 'Fizyoterapistin izin vermediği yüklü diz egzersizleri'],
+        'Koruma (yaklaşık 0–6. hafta)',
+        [
+          'Şişliği ve ağrıyı azaltmak',
+          'Tam diz düzlüğüne (ekstansiyon) erken ulaşmak',
+          'Diz bükmeyi kademeli artırmak (yaklaşık 120°\'ye doğru)',
+          'Ön uyluğu (quadriceps) yeniden çalıştırmak: düz bacak kaldırma, izometrik kasma',
+          'Koltuk değneksiz, topallamadan yürümek',
+          'Sağlam bacak, gövde ve üst vücut kondisyonunu korumak',
+        ],
+        [
+          'Şişlik yok ya da çok az',
+          'Tam diz düzlüğü var, diz bükme yaklaşık 120° ve artıyor',
+          'Düz bacak kaldırırken diz bükülmüyor',
+          'Destek almadan, topallamadan yürüyüş',
+          'Fizyoterapist onayı',
+        ],
+        [
+          'Sıçrama ve iniş',
+          'Koşu, sprint, yön değişimi',
+          'Oturarak diz uzatma (leg extension) fizyoterapistin izin verdiği hafta ve açıdan önce',
+          'Ertesi gün şişliği artıran her egzersiz',
+        ],
+        ['sicrama', 'sprint', 'dizeks'],
+        [
+          'Üst vücut, gövde ve sağlam bacak kuvvet antrenmanı (sağlam bacağı çalıştırmak ameliyatlı bacaktaki kuvvet kaybını da biraz azaltabilir)',
+          'Fizyoterapistin verdiği ev egzersizlerine eşlik etmek ve takip etmek',
+          'Sabit bisiklet yalnızca fizyoterapist izin verdiyse ve diz yeterince bükülüyorsa',
+          'Kan akımı kısıtlamalı (BFR) hafif yükle çalışma yalnızca fizyoterapist uyguluyor ya da yönlendiriyorsa',
+          'Her derste ağrıyı (0–10) ve şişliği sor, not et',
+        ]
+      ),
+      a(
+        'Kuvvet ve hareket açıklığı (yaklaşık 6–12/16. hafta)',
+        [
+          'Tam hareket açıklığı',
+          'Ön ve arka uyluk kuvveti; kalça ve baldır kuvveti',
+          'Tek bacak kontrolü ve denge (diz–ayak hizası)',
+          'Kuvvet antrenmanında hafif yükten ağır ve düşük tekrara kademeli geçiş',
+          'Aşamanın sonunda koşuya hazırlık: düşük şiddetli, çift bacak, kontrollü sıçramalar',
+        ],
+        [
+          'Koşuya başlama kriterleri:',
+          'Ağrı yok ya da 2/10\'un altında, şişlik yok',
+          'Tam hareket açıklığı (ya da sağlam dizin %95\'inden fazlası)',
+          'Ön uyluk kuvveti sağlam bacağın en az %70–80\'i',
+          'Tek bacak squat ve basamaktan inişte diz içe kaçmıyor',
+          'Ameliyattan bu yana genellikle en az ~12 hafta',
+          'Fizyoterapist onayı',
+        ],
+        [
+          'Kriterler sağlanmadan koşu',
+          'Tek bacak ve yüksek şiddetli sıçramalar, ani yön değişimi',
+          'Ağrılı ya da ertesi gün şişlik yapan yükleme',
+        ],
         ['sicrama', 'sprint'],
-        ['Üst vücut, gövde ve sağlam bacak antrenmanı', 'Fizyoterapistin verdiği ev egzersizlerine eşlik', 'Bisiklet/kardiyo yalnızca fizyoterapist izin verdiyse']
+        [
+          'Haftada 2–3 kuvvet seansı: squat, leg press, kalça menteşe, split squat, step-up ve tek bacak çalışmaları',
+          'Arka uyluk greftinde (hamstring) ağır arka uyluk yüklemesinin zamanını fizyoterapistle belirle',
+          'Denge ve tek bacak kontrol çalışmaları (gözler açık → kapalı, sabit → hareketli zemin)',
+          'Her seans sonrası ve ertesi gün ağrı ve şişliği kontrol et; artış varsa yükü bir adım geri al',
+          'Kondisyonu sağlam bacak, üst vücut ve izin verilen kardiyo ile koru',
+        ]
       ),
       a(
-        'Kuvvet ve hareket açıklığı',
-        ['Tam hareket açıklığı', 'Ön ve arka uyluk kuvveti', 'Tek bacak kontrolü ve denge'],
-        ['Şişlik yok, ağrı ≤ 2/10', 'Tam hareket açıklığı', 'Ön uyluk kuvveti sağlam bacağın yaklaşık %70–80’i', 'Tek bacak squat’ta diz içe kaçmıyor', 'Koşuya başlamak için fizyoterapist onayı'],
-        ['Sıçrama ve iniş', 'Ani yön değişimi ve reaktif çeviklik'],
-        ['sicrama', 'sprint'],
-        ['Kademeli squat, kalça menteşe, tek bacak kuvveti', 'Denge çalışmaları', 'Her derste ağrı ve şişliği sor']
+        'Sahaya dönüş hazırlığı (yaklaşık 3–6/9. ay)',
+        [
+          'Koşu progresyonu: düz koşu → tempo artışı → kıvrımlı koşu → yön değişimi',
+          'Sıçramada sıra: çift bacak → tek bacak; dikey → ileri → yana',
+          'Yavaşlama (frenleme) ve iniş kontrolü',
+          'Planlı yön değişiminden reaktif çevikliğe, kontrolden kaosa doğru branşa özgü hareketler',
+          'Maksimal kuvvet ve güç geliştirme',
+        ],
+        [
+          'Ön ve arka uyluk kuvvet simetrisi en az %90',
+          'Tek ayak sıçrama testlerinde (tek ayak CMJ gibi) simetri en az %90',
+          'Ağrı ve şişlik yok',
+          'İniş ve yön değişiminde diz içe çökmüyor',
+          'Sporcu kendini hazır hissediyor, yeniden sakatlanma korkusu belirgin değil',
+          'Cerrah ve fizyoterapist onayı',
+        ],
+        [
+          'Temaslı oyun ve maç',
+          'Erken dönemde kontrolsüz, beklenmedik reaktif çalışmalar',
+          'Yorgunken yüksek şiddetli iniş ve sıçrama',
+        ],
+        [],
+        [
+          'Kademeli pliometrik program: düşük şiddetten yükseğe, çift bacaktan tek bacağa',
+          'Sprint mekaniği ve hızlanma–yavaşlama çalışmaları',
+          'Planlı çeviklikten reaktif çevikliğe geçiş',
+          'Aralıklı koşularla kondisyon',
+          'Tek ayak CMJ, denge ve 505 testleriyle düzenli izleme; sakatlık öncesi değerlerle karşılaştırma',
+        ]
       ),
       a(
-        'Sahaya dönüş hazırlığı',
-        ['Koşu progresyonu', 'Çift bacaktan tek bacağa sıçrama-iniş', 'Planlı yön değişimi'],
-        ['Ön ve arka uyluk kuvveti simetrisi ≥ %90', 'Tek ayak sıçrama testlerinde simetri ≥ %90', 'Ağrı ve şişlik yok', 'Sporcu kendini hazır hissediyor', 'Cerrah ve fizyoterapist onayı'],
-        ['Temaslı ve kontrolsüz reaktif çalışmalar', 'Maç'],
+        'Performansa dönüş (genellikle 9. aydan sonra)',
+        [
+          'Önce takım antrenmanına katılım, sonra maç, sonra eski performans',
+          'Branşa özgü tam yük',
+          'Yeniden sakatlanmayı önlemek (aynı diz ve diğer diz)',
+        ],
+        [
+          'Ameliyattan en az 9 ay geçmiş',
+          'Ön uyluk kuvveti sağlam bacağın en az %90\'ı',
+          'Sıçrama testleri simetrik ve sakatlık öncesi değerlere yakın',
+          'Takım antrenmanını ağrısız ve şişliksiz tamamlıyor',
+          'Cerrah ve fizyoterapist onayı',
+        ],
+        ['Maç dakikasında ve antrenman yükünde ani artış'],
         [],
-        ['İniş tekniği (diz-ayak hizası)', 'Kademeli çeviklik', 'Sakatlık öncesi test değerleriyle karşılaştırma']
-      ),
-      a(
-        'Performansa dönüş',
-        ['Branşa özgü tam antrenman', 'Yeniden sakatlanmayı önleme'],
-        ['Takımla tam antrenmanı ağrısız tamamlıyor', 'Test değerleri sakatlık öncesi seviyede'],
-        [],
-        [],
-        ['Önleme programına (ısınmada nöromüsküler çalışma) devam', 'Yük artışını kademeli yap']
+        [
+          'Maç süresini ve yükü kademeli artır',
+          'Isınmada sakatlık önleme programına devam et (iniş, denge, kuvvet; örn. FIFA 11+)',
+          'Kuvvet antrenmanını sezon boyunca bırakma',
+          'Testleri düzenli tekrarla, düşüş varsa yükü ayarla',
+        ]
       ),
     ],
     kaynaklar: [
-      { ad: 'van Melick N. ve ark. (2016) ACL rehabilitasyonu klinik rehberi, Br J Sports Med 50:1506', url: 'https://bjsm.bmj.com/content/50/24/1506' },
+      { ad: 'Kotsifaki R. ve ark. (2023) Aspetar ÖÇB ameliyatı sonrası rehabilitasyon klinik rehberi, Br J Sports Med 57:500', url: 'https://bjsm.bmj.com/content/57/9/500' },
+      { ad: 'van Melick N. ve ark. (2016) ÖÇB rehabilitasyonu klinik rehberi, Br J Sports Med 50:1506', url: 'https://bjsm.bmj.com/content/50/24/1506' },
+      { ad: 'Grindem H. ve ark. (2016) Basit karar kuralları ÖÇB sonrası yeniden sakatlanmayı azaltır (Delaware-Oslo), Br J Sports Med 50:804', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4912389' },
+      { ad: 'Rambaud A. ve ark. (2018) ÖÇB ameliyatı sonrası koşuya dönüş kriterleri, Br J Sports Med 52:1437', url: 'https://pubmed.ncbi.nlm.nih.gov/29720478/' },
+      { ad: 'Buckthorpe M., Della Villa F. (2021) ÖÇB sonrası pliometrik antrenman önerileri, Int J Sports Phys Ther', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8169025' },
+      { ad: 'Wellsandt E. ve ark. (2017) Bacaklar arası simetri indeksi diz fonksiyonunu olduğundan iyi gösterebilir, J Orthop Sports Phys Ther', url: 'https://pubmed.ncbi.nlm.nih.gov/28355978/' },
       { ad: 'Ardern C. ve ark. (2016) Spora dönüş uzlaşı bildirgesi (Bern), Br J Sports Med 50:853', url: 'https://research.regionh.dk/en/publications/2016-consensus-statement-on-return-to-sport-from-the-first-world-/' },
+      { ad: 'Ardern C. ve ark. (2018) IOC çocuklarda ÖÇB sakatlığı uzlaşı bildirgesi, Br J Sports Med 52:422', url: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5867447/' },
     ],
   },
   {

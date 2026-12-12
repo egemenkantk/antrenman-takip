@@ -387,3 +387,4 @@ Sporcu Kartı ve Tenis Takip'teki her şey: sporcu listesi, Bugün panosu, progr
 ## Egzersiz ana grupları (Aralık 2026)
 - kutuphane/veri.js: GRUPLAR (itiş, çekiş, diz baskın, kalça baskın, core, diğer), KALIP_GRUBU eşlemesi, grubuOf(e). Egzersizde "grup" alanı doluysa kalıptan gelen grubu ezer (örn. tek bacak RDL → kalça baskın).
 - Kütüphane listesi gruplara göre başlıklı; üstte grup çipleri (sayılı) filtre.
+- ÖÇB rehberi (Aralık 2026) güncel kaynaklarla yeniden yazıldı (Aspetar 2023, Grindem 2016, Rambaud 2018, Buckthorpe 2021, IOC 2018). Bakım workflow'u artık tur=sakatlik ile sakatlık rehberlerini de günceller (brans: on-capraz-bag).

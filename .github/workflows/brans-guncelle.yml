@@ -5,8 +5,12 @@ on:
   workflow_dispatch:
     inputs:
       brans:
-        description: 'Branş adı (örn. Kayak)'
+        description: 'Branş adı (örn. Kayak) ya da sakatlık kodu (örn. on-capraz-bag)'
         required: true
+      tur:
+        description: 'brans ya da sakatlik'
+        required: false
+        default: 'brans'
 
 permissions:
   contents: read
@@ -24,6 +28,7 @@ jobs:
         env:
           SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           BRANS: ${{ inputs.brans }}
+          TUR: ${{ inputs.tur }}
         run: |
           echo "$SA" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
