@@ -322,14 +322,14 @@ function Paketim({ v }) {
       {aktif.length === 0 ? <div className="bos-durum"><p>Aktif paket yok.</p></div> : <ul className="paket-listesi">{aktif.map(kart)}</ul>}
       <p className="aciklama kucuk-yazi">Ödemeler sitede alınmaz; antrenörüne yaptığın ödemeler burada görünür.</p>
       {v.odemeler.length > 0 && (
-        <>
-          <h3>Ödeme geçmişi</h3>
+        <details>
+          <summary>Ödeme geçmişi ({v.odemeler.length})</summary>
           <ul className="sade-liste">
             {v.odemeler.map((o, i) => (
               <li key={i}>{tarihGoster(o.tarih)} · <strong>{tl(o.tutar)}</strong> · {YONTEM_ADI[o.yontem] || o.yontem}</li>
             ))}
           </ul>
-        </>
+        </details>
       )}
       {eski.length > 0 && (
         <details>
