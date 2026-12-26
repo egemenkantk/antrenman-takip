@@ -7,7 +7,8 @@ import { KURUM_ID } from '../config/marka';
 import { tarihGoster, TIP_ADI } from '../veri';
 import { kisaTarih } from '../program/model';
 import { tl, YONTEM_ADI, YONTEMLER, dersleriDagit, TUR_KISA, dersBasiUcret, kayitTuru, sayilanDers, abonelikKapsar, bizeKalanTutar, ortakPayi, donemBul } from './model.js';
-import { bireyselKayitlar } from './veri';
+import { bireyselKayitlar, odemeSil } from './veri';
+import { hataMesaji } from '../auth/hesap';
 import { kocAdi } from './bilesenler';
 
 // Ödeme türü sınıfları (sabit sıra; renk sınıfa bağlı, sıraya değil)
@@ -374,6 +375,20 @@ export default function Tahsilatlar({ veri, kisiler, gruplar = [], subeler = [],
   const [gizli, gizliAyarla] = useGizliKoclar();
 
   const paketMap = useMemo(() => Object.fromEntries(veri.paketler.map((p) => [p.id, p])), [veri.paketler]);
+  // Grup dökümünden silinen ödemeler (sayfa yenilenmeden listeden düşsün)
+  const [silinenler, setSilinenler] = useState([]);
+  const [silHata, setSilHata] = useState('');
+  async function grupOdemesiSil(o) {
+    const neden = window.prompt(`${kisaTarih(o.tarih)} · ${tl(o.tutar)} tutarındaki ödeme silinsin mi? Kayıt geçmişte kalır. Neden (isteğe bağlı):`);
+    if (neden === null) return;
+    setSilHata('');
+    try {
+      await odemeSil(o, neden, benim);
+      setSilinenler((l) => [...l, o.id]);
+    } catch (e) {
+      setSilHata(hataMesaji(e));
+    }
+  }
   const kisiMap = useMemo(() => Object.fromEntries(kisiler.map((k) => [k.id, k])), [kisiler]);
   const grupMap = useMemo(() => Object.fromEntries(gruplar.map((g) => [g.id, g])), [gruplar]);
 
@@ -381,7 +396,7 @@ export default function Tahsilatlar({ veri, kisiler, gruplar = [], subeler = [],
   const tumu = useMemo(
     () =>
       veri.odemeler
-        .filter((o) => !o.silindi && o.tarih)
+        .filter((o) => !o.silindi && o.tarih && !silinenler.includes(o.id))
         .map((o) => {
           const p = paketMap[o.satilanPaketId];
           const sinif = sinifOf(p);
@@ -395,7 +410,7 @@ export default function Tahsilatlar({ veri, kisiler, gruplar = [], subeler = [],
             (!sube || (o.p?.subeId || grupMap[o.p?.grupId]?.subeId) === sube) &&
             (!tip || (o.k?.tip || 'sporcu') === tip)
         ),
-    [veri.odemeler, paketMap, kisiMap, grupMap, koc, yontem, sube, tip]
+    [veri.odemeler, paketMap, kisiMap, grupMap, koc, yontem, sube, tip, silinenler]
   );
 
   const ayinkiler = tumu.filter((o) => o.tarih.slice(0, 7) === ay);
@@ -558,17 +573,19 @@ export default function Tahsilatlar({ veri, kisiler, gruplar = [], subeler = [],
                     {acikGrup === g.id && (
                       <tr className="koc-dokum">
                         <td colSpan={4}>
+                          {silHata && <p className="hata">{silHata}</p>}
                           {g.odemeler.length > 0 ? (
                             <table className="grup-odeme-dokum">
-                              <thead><tr><th>Tarih</th><th>Kişi</th><th>Tutar</th><th>Yöntem</th><th>Dönem</th></tr></thead>
+                              <thead><tr><th>Tarih</th><th>Kişi</th><th>Tutar</th><th>Yöntem</th><th>Dönem</th>{yonetici && <th />}</tr></thead>
                               <tbody>
                                 {g.odemeler.map((o) => (
                                   <tr key={o.id}>
                                     <td>{kisaTarih(o.tarih)}</td>
-                                    <td>{o.k?.ad || 'Kişi'}</td>
+                                    <td>{o.k?.ad || <span className="aciklama">Kişi kartı bulunamadı</span>}{o.k && o.k.aktif === false && <small className="aciklama"> · pasif</small>}</td>
                                     <td>{tl(o.tutar)}{g.ortak > 0 && <small className="aciklama"> · bize {tl(o.net)}</small>}</td>
                                     <td>{YONTEM_ADI[o.yontem] || o.yontem || '—'}</td>
                                     <td>{o.p?.tur === 'gunluk' ? `günlük · ${kisaTarih(o.p.baslangic)}` : o.p?.donemBas ? `${kisaTarih(o.p.donemBas)} dönemi${donemSira(o.p) ? ` (${donemSira(o.p)}. dönem)` : ''}` : '—'}</td>
+                                    {yonetici && <td><button className="metin tehlike kucuk-yazi" onClick={() => grupOdemesiSil(o)}>Sil</button></td>}
                                   </tr>
                                 ))}
                               </tbody>
