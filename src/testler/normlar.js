@@ -15,7 +15,7 @@ export const KAYNAKLAR = {
   dmt: { kisa: 'Alman motorik test normu (DMT 6-18)', uzun: 'Deutscher Motorik-Test 6-18, fotoselli 20 m sprint normları – Bös ve ark., Karlsruhe Teknoloji Enstitüsü (FoSS) 2014; 6–18 yaş' },
   fitback: { kisa: 'Avrupa normu (FitBack 2023)', uzun: 'Ortega ve ark., Br J Sports Med 2023 – 34 Avrupa ülkesi, yaklaşık 8 milyon ölçüm, 6–18 yaş (ALPHA test bataryası)' },
   eurofit: { kisa: 'Avrupa normu (Eurofit)', uzun: 'Tomkinson ve ark., Br J Sports Med 2018 – 30 Avrupa ülkesi, yaklaşık 2,8 milyon ölçüm, 9–17 yaş' },
-  abd: { kisa: 'ABD okul normu', uzun: 'ABD okul nüfusu fitness normları (President\'s Challenge), 6–17 yaş' },
+  abd: { kisa: 'ABD okul normu', uzun: 'ABD okul nüfusu fitness normları (President\'s Challenge), 6–17 yaş' },  elit: { kisa: 'Elit genç sporcu (Almanya)', uzun: 'Lesinski ve ark., PLOS ONE 2020 – Alman elit spor okullarında haftada en az 10 saat antrenman yapan 12–15 yaş sporcular (CMJ eller belde, T-test)' },
 };
 
 // Yüzdelik tabloları: yaş → [P20, P40, P50, P60, P80] (Eurofit) ya da [P5, P25, P50, P75, P95] (ABD)
@@ -221,3 +221,25 @@ export function normTablolari(test) {
   }
   return l;
 }
+
+// ---------- Elit genç sporcu kıyası ----------
+// Lesinski ve ark. 2020 (PLOS ONE 15:e0237423), Tablo 3: P50 (ortanca) değerleri, 12–15 yaş.
+// CMJ: eller belde, 3 deneme, en iyisi (Optojump). Yalnızca ortanca kullanılır: raporda yüzdelik değil
+// "elit ortalamanın %X'i" gösterilir (sporcuyu elitler arasında sıralamaz).
+const ELIT = {
+  'CMJ (cm)': { E: { 12: 24.8, 13: 27.4, 14: 28.5, 15: 34.4 }, K: { 12: 23.5, 13: 25.3, 14: 26.7, 15: 26.4 } },
+  'T-test (sn)': { E: { 12: 11.86, 13: 10.93, 14: 10.71, 15: 9.99 }, K: { 12: 12.32, 13: 11.84, 14: 11.09, 15: 10.71 } },
+};
+export const elitVarMi = (test) => !!ELIT[test];
+/** @returns {null | { yas, ortalama, oran, ustunde }} oran: elit ortalamanın yüzde kaçı (süre testlerinde ters) */
+export function elitKiyas(test, deger, kisi, tarih) {
+  const t = ELIT[test];
+  if (!t || deger == null || !kisi) return null;
+  const cins = kisi.cinsiyet === 'K' || kisi.cinsiyet === 'E' ? kisi.cinsiyet : null;
+  const yas = cins ? testYasi(kisi, tarih) : null;
+  const ort = yas != null ? t[cins]?.[yas] : null;
+  if (!ort || !(Number(deger) > 0)) return null;
+  const oran = /\(sn\)/.test(test) ? ort / Number(deger) : Number(deger) / ort;
+  return { yas, ortalama: ort, oran: Math.round(oran * 100), ustunde: oran >= 1 };
+}
+export const elitMetni = (e) => (!e ? '' : e.ustunde ? 'Elit ortalamanın üzerinde' : `Elit ortalamaya ulaşma: %${e.oran}`);

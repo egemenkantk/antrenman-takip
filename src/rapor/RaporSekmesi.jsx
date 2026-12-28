@@ -7,7 +7,7 @@ import { TIP_ADI, HEDEF_ADI, yasHesapla } from '../veri';
 import { TARAF_ADI, sayiGoster, degerGoster } from '../testler/tanimlar';
 import { testSatirlari, testTarihleri, testOturumlari, grafikNoktalari, antrenmanOzeti, degisimMetni, TEST_ACIKLAMA } from './model';
 import { useTestOturumAyari } from './testOturumAyari';
-import { normDegerlendir, normMetni, KAYNAKLAR } from '../testler/normlar';
+import { normDegerlendir, normMetni, KAYNAKLAR, elitKiyas, elitMetni } from '../testler/normlar';
 import { bugun, gunEkle, gunFarki } from '../program/model';
 import { posturleriGetir } from '../postur/PosturSekmesi';
 import { BULGU, POSTUR, bulguMetni, egilim } from '../postur/tanimlar';
@@ -122,9 +122,10 @@ export default function RaporSekmesi({ kisi, yapan }) {
     .filter((g) => g.kat !== 'Antropometri')
     .flatMap((g) => g.satirlar)
     .filter((r) => r.yeni)
-    .map((r) => ({ r, n: normDegerlendir(r.test, r.son.deger, kisi, r.son.tarih) }))
-    .filter((x) => x.n);
-  const normKaynaklari = [...new Set(normSatirlari.map((x) => x.n.kaynak))];
+    .map((r) => ({ r, n: normDegerlendir(r.test, r.son.deger, kisi, r.son.tarih), e: elitKiyas(r.test, r.son.deger, kisi, r.son.tarih) }))
+    .filter((x) => x.n || x.e);
+  const normKaynaklari = [...new Set(normSatirlari.flatMap((x) => [x.n?.kaynak, x.e && 'elit']).filter(Boolean))];
+  const elitVar = normSatirlari.some((x) => x.e);
   const satirlar = testGruplari.flatMap((g) => g.satirlar);
   const kiyas = satirlar.filter((r) => r.iyi != null);
   const ozetBas = A || (mod === 'test' ? tarihler[0] : '');
@@ -446,26 +447,54 @@ export default function RaporSekmesi({ kisi, yapan }) {
                 <p className="r-not">Bu rapordaki testler için sporcunun yaşına uygun dünya normu bulunmuyor.</p>
               ) : (
                 <>
+                  {elitVar && (
+                    <p className="r-not r-kutu">
+                      Her test iki grupla karşılaştırılır. <b>Yaşıtlarının ortalaması (genel nüfus)</b>: aynı yaş ve cinsiyetteki, spor yapan ve yapmayan
+                      bütün çocukların ortalaması. <b>Elit genç sporcu ortalaması</b>: Almanya'da elit spor okullarında haftada 10 saatten fazla antrenman
+                      yapan, aynı yaştaki sporcuların ortalaması. Elit kıyas bir eksikliği değil, uzun vadeli hedefe ne kadar yaklaşıldığını gösterir.
+                    </p>
+                  )}
                   <table className="r-tablo">
                     <thead>
-                      <tr><th>Test</th><th>Sonuç</th><th>Yaşıtlarının ortalaması</th><th>Değerlendirme</th></tr>
+                      <tr>
+                        <th>Test</th><th>Sonuç</th><th>Yaşıtlarının ortalaması (genel nüfus)</th><th>Değerlendirme</th>
+                        {elitVar && <th>Elit genç sporcu ortalaması</th>}
+                      </tr>
                     </thead>
                     <tbody>
-                      {normSatirlari.map(({ r, n }) => (
+                      {normSatirlari.map(({ r, n, e }) => (
                         <tr key={r.anahtar}>
-                          <td><b>{r.test}{r.taraf ? ` · ${TARAF_ADI[r.taraf]}` : ''}</b><span className="r-acik">{n.yas} yaş · {KAYNAKLAR[n.kaynak].kisa}</span></td>
+                          <td><b>{r.test}{r.taraf ? ` · ${TARAF_ADI[r.taraf]}` : ''}</b><span className="r-acik">{(n || e).yas} yaş{n ? ` · ${KAYNAKLAR[n.kaynak].kisa}` : ''}</span></td>
                           <td className="r-sayi">{degerGoster(r.test, r.son.deger)}</td>
-                          <td className="r-sayi">{n.ortalama != null ? degerGoster(r.test, Math.round(n.ortalama * 100) / 100) : '—'}</td>
+                          <td className="r-sayi">{n?.ortalama != null ? degerGoster(r.test, Math.round(n.ortalama * 100) / 100) : '—'}</td>
                           <td>
-                            <span className={'r-seviye s' + n.seviyeNo}>{n.seviye}</span>
-                            <span className="r-acik">{normMetni(n).split(' · ')[1]}</span>
+                            {n ? (
+                              <>
+                                <span className={'r-seviye s' + n.seviyeNo}>{n.seviye}</span>
+                                <span className="r-acik">{normMetni(n).split(' · ')[1]}</span>
+                              </>
+                            ) : (
+                              <span className="r-acik">Bu test için genel nüfus normu yok</span>
+                            )}
                           </td>
+                          {elitVar && (
+                            <td className="r-sayi">
+                              {e ? (
+                                <>
+                                  {degerGoster(r.test, e.ortalama)}
+                                  <span className="r-elit">{elitMetni(e)}</span>
+                                  <span className="r-elit-cubuk" aria-hidden="true"><span style={{ width: `${Math.min(100, e.oran)}%` }} /></span>
+                                </>
+                              ) : '—'}
+                            </td>
+                          )}
                         </tr>
                       ))}
                     </tbody>
                   </table>
                   <p className="r-not">
-                    Değerlendirme, aynı yaş ve cinsiyetteki çocukların sonuçlarına göre yapılır. Kaynaklar:{' '}
+                    Değerlendirme, aynı yaş ve cinsiyetteki çocukların sonuçlarına göre yapılır.
+                    {elitVar && ' Elit genç sporcu ortalaması yalnızca 12–15 yaş ve kaynağı olan testlerde gösterilir.'} Kaynaklar:{' '}
                     {normKaynaklari.map((k) => KAYNAKLAR[k].uzun).join(' · ')}.
                     {normKaynaklari.includes('tenis') && ' Tenisçi ortalamaları farklı çalışmaların ortalamasıdır; yön göstermek içindir.'}
                   </p>

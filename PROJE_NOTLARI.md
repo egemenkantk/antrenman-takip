@@ -388,3 +388,6 @@ Sporcu Kartı ve Tenis Takip'teki her şey: sporcu listesi, Bugün panosu, progr
 - kutuphane/veri.js: GRUPLAR (itiş, çekiş, diz baskın, kalça baskın, core, diğer), KALIP_GRUBU eşlemesi, grubuOf(e). Egzersizde "grup" alanı doluysa kalıptan gelen grubu ezer (örn. tek bacak RDL → kalça baskın).
 - Kütüphane listesi gruplara göre başlıklı; üstte grup çipleri (sayılı) filtre.
 - ÖÇB rehberi (Aralık 2026) güncel kaynaklarla yeniden yazıldı (Aspetar 2023, Grindem 2016, Rambaud 2018, Buckthorpe 2021, IOC 2018). Bakım workflow'u artık tur=sakatlik ile sakatlık rehberlerini de günceller (brans: on-capraz-bag).
+
+## Elit genç sporcu kıyası (Aralık 2026)
+- normlar.js ELIT: Lesinski 2020 P50 (12–15 yaş) CMJ ve T-test. elitKiyas() → elit ortalamanın yüzdesi; raporda "Dünya normları" tablosuna ayrı sütun. Yüzdelik değil oran gösterilir (kötü göstermemek için). Kavrama dahil edilmedi: kaynak baskın eli ölçüyor, bizde iki elin ortalaması.

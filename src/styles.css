@@ -898,3 +898,10 @@ tr.kat-satir th { background: var(--zemin); font: 700 1.05rem 'Barlow Condensed'
 .grup-cipleri { margin: 10px 0 4px; }
 .cip-sayi { opacity: 0.6; font-size: 0.8em; margin-left: 2px; }
 .egzersiz-bolum-baslik { margin: 16px 0 6px; font-size: 0.95rem; }
+
+/* Raporda elit genç sporcu kıyası */
+.r-kutu { background: #F4F6F9; border-left: 3px solid #8A94A6; padding: 8px 12px; border-radius: 6px; }
+.r-elit { display: block; font-size: 0.8rem; color: #3E5C8A; font-weight: 600; white-space: nowrap; }
+.r-elit-cubuk { display: block; width: 90px; height: 5px; margin-top: 3px; border-radius: 3px; background: #E3E7EE; overflow: hidden; }
+.r-elit-cubuk > span { display: block; height: 100%; background: #3E5C8A; border-radius: 3px; }
+@media print { .r-elit-cubuk, .r-elit-cubuk > span { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
