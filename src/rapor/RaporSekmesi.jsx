@@ -7,6 +7,7 @@ import { TIP_ADI, HEDEF_ADI, yasHesapla } from '../veri';
 import { TARAF_ADI, sayiGoster, degerGoster } from '../testler/tanimlar';
 import { testSatirlari, testTarihleri, testOturumlari, grafikNoktalari, antrenmanOzeti, degisimMetni, TEST_ACIKLAMA } from './model';
 import { useTestOturumAyari } from './testOturumAyari';
+import { notOnerisi } from './notOnerisi';
 import { normDegerlendir, normMetni, KAYNAKLAR, elitKiyas, elitMetni } from '../testler/normlar';
 import { bugun, gunEkle, gunFarki } from '../program/model';
 import { posturleriGetir } from '../postur/PosturSekmesi';
@@ -65,6 +66,10 @@ export default function RaporSekmesi({ kisi, yapan }) {
     return y == null || y >= 12;
   });
   const [yorum, setYorum] = useState({ degerlendirme: '', hedefler: '' });
+  // Antrenör notları: her rapor dönemi için ayrı belge (raporlar/not_<mod>_<A>_<B>); eski tek not "taslak"
+  const [notlar, setNotlar] = useState([]);
+  const [kirli, setKirli] = useState(false);
+  const acilacak = useRef(null); // geçmişten açılan notun tarihleri (varsayılan tarih seçimini ezer)
   const [durum, setDurum] = useState('');
   const sayfa = useRef(null);
 
@@ -73,13 +78,13 @@ export default function RaporSekmesi({ kisi, yapan }) {
       altListe(kisi.id, 'testSonuclari'),
       altListe(kisi.id, 'antrenmanKayitlari'),
       altListe(kisi.id, 'wellness'),
-      getDoc(doc(db, 'kisiler', kisi.id, 'raporlar', 'taslak')),
+      getDocs(collection(db, 'kisiler', kisi.id, 'raporlar')).catch(() => ({ docs: [] })),
       getDoc(doc(db, 'kurumlar', KURUM_ID)).catch(() => null),
       getDoc(doc(db, 'aktarim', 'sporcu-karti')).catch(() => null),
       posturleriGetir(kisi.id).catch(() => []),
     ]).then(([testler, kayitlar, wellness, taslak, kurum, eski, posturler]) => {
       setVeri({ testler: testler.filter((t) => typeof t.deger === 'number'), kayitlar, wellness, posturler, cihaz: (kurum?.exists() && kurum.data().cihazDegisimi) || {} });
-      if (taslak.exists()) setYorum({ degerlendirme: taslak.data().degerlendirme || '', hedefler: taslak.data().hedefler || '' });
+      setNotlar(taslak.docs.map((d) => ({ id: d.id, ...d.data() })).filter((n) => n.degerlendirme || n.hedefler));
       const k = kurum?.exists() ? kurum.data().rapor || {} : {};
       setMarka({ ad: k.ad || MARKA.ad, koc: k.koc || '', logo: k.logo || (eski?.exists() ? eski.data().logo : null) || null });
     });
@@ -105,6 +110,12 @@ export default function RaporSekmesi({ kisi, yapan }) {
   // Varsayılan tarihler
   useEffect(() => {
     if (!veri || !oturumAyari) return;
+    if (acilacak.current && acilacak.current.mod === mod) {
+      setA(acilacak.current.A || '');
+      setB(acilacak.current.B || '');
+      acilacak.current = null;
+      return;
+    }
     if (mod === 'test') {
       setB(oturumlar[oturumlar.length - 1]?.son || '');
       setA(oturumlar.length > 1 ? oturumlar[oturumlar.length - 2].son : '');
@@ -113,6 +124,14 @@ export default function RaporSekmesi({ kisi, yapan }) {
       setA(gunEkle(bugun(), -28));
     }
   }, [veri, mod, oturumlar]);
+
+  const notId = `not_${mod}_${A || 'x'}_${B || 'x'}`;
+  // Seçili dönemin kayıtlı notu (yoksa boş); yazılmakta olan not dönem değişince korunur
+  useEffect(() => {
+    if (kirli) return;
+    const n = notlar.find((x) => x.id === notId);
+    setYorum({ degerlendirme: n?.degerlendirme || '', hedefler: n?.hedefler || '' });
+  }, [notId, notlar]);
 
   if (!veri) return <p className="aciklama">Yükleniyor…</p>;
 
@@ -148,8 +167,11 @@ export default function RaporSekmesi({ kisi, yapan }) {
   async function yorumKaydet() {
     setDurum('Kaydediliyor…');
     try {
-      await setDoc(doc(db, 'kisiler', kisi.id, 'raporlar', 'taslak'), { ...yorum, kurumId: KURUM_ID, kaydeden: yapan, guncelleme: serverTimestamp() });
-      setDurum('Yorum kaydedildi.');
+      const v = { ...yorum, mod, A: A || '', B: B || '', kurumId: KURUM_ID, kaydeden: yapan };
+      await setDoc(doc(db, 'kisiler', kisi.id, 'raporlar', notId), { ...v, guncelleme: serverTimestamp() });
+      setNotlar((l) => [...l.filter((x) => x.id !== notId), { id: notId, ...v, guncelleme: { toDate: () => new Date() } }]);
+      setKirli(false);
+      setDurum('Not kaydedildi.');
     } catch {
       setDurum('Kaydedilemedi.');
     }
@@ -281,7 +303,7 @@ export default function RaporSekmesi({ kisi, yapan }) {
             ['antrenman', 'Antrenman özeti'],
             ['postur', 'Postür özeti'],
             ['vucut', 'Vücut ölçüleri'],
-            ['yorum', 'Değerlendirme ve hedefler'],
+            ['yorum', 'Antrenör notu ve hedefler'],
           ].map(([k, ad]) => (
             <label key={k} className="onay-kutusu">
               <input type="checkbox" checked={!!bolum[k]} onChange={(e) => setBolum({ ...bolum, [k]: e.target.checked })} />
@@ -298,16 +320,62 @@ export default function RaporSekmesi({ kisi, yapan }) {
 
         {bolum.yorum && (
           <fieldset>
-            <legend>Değerlendirme</legend>
+            <legend>Antrenör notu</legend>
+            <button
+              type="button"
+              className="ikincil kucuk"
+              disabled={!B}
+              onClick={() => {
+                if ((yorum.degerlendirme || yorum.hedefler) && !window.confirm('Yazdığın notun yerine öneri konsun mu?')) return;
+                const aralik = mod === 'test' && A ? `${oturumKisa(A)} ile ${oturumKisa(B)}` : '';
+                setYorum(notOnerisi({ kiyas, normSatirlari, ozet, aralik }));
+                setKirli(true);
+              }}
+            >
+              Öneri oluştur
+            </button>
+            <p className="aciklama kucuk-yazi">Öneri yalnızca ölçümlerden hazırlanır; düzenleyip kaydet.</p>
             <label className="alan">
-              <span>Bu dönem</span>
-              <textarea rows={5} value={yorum.degerlendirme} onChange={(e) => setYorum({ ...yorum, degerlendirme: e.target.value })} placeholder="Bu dönemde neler gelişti, nelere odaklandık…" />
+              <span>Antrenör notu</span>
+              <textarea rows={6} value={yorum.degerlendirme} onChange={(e) => { setYorum({ ...yorum, degerlendirme: e.target.value }); setKirli(true); }} placeholder="Bu dönemde neler gelişti, nelere odaklandık…" />
             </label>
             <label className="alan">
               <span>Sonraki dönem hedefleri</span>
-              <textarea rows={4} value={yorum.hedefler} onChange={(e) => setYorum({ ...yorum, hedefler: e.target.value })} />
+              <textarea rows={5} value={yorum.hedefler} onChange={(e) => { setYorum({ ...yorum, hedefler: e.target.value }); setKirli(true); }} />
             </label>
-            <button type="button" className="ikincil kucuk" onClick={yorumKaydet}>Yorumu kaydet</button>
+            <button type="button" className="ikincil kucuk" onClick={yorumKaydet}>Notu kaydet</button>
+            {notlar.length > 0 && (
+              <details className="not-gecmisi">
+                <summary>Not geçmişi ({notlar.length})</summary>
+                <ul className="sade-liste">
+                  {[...notlar]
+                    .sort((a, b) => (b.B || '').localeCompare(a.B || '') || (b.guncelleme?.toDate?.() || 0) - (a.guncelleme?.toDate?.() || 0))
+                    .map((n) => (
+                      <li key={n.id}>
+                        <b>{n.B ? (n.A ? `${kisa(n.A)} – ${kisa(n.B)}` : kisa(n.B)) : 'Tarihsiz (eski not)'}</b>
+                        {n.mod && <span className="aciklama kucuk-yazi"> · {n.mod === 'test' ? 'test karşılaştırması' : 'dönem raporu'}</span>}
+                        <span className="aciklama kucuk-yazi not-ozet">{(n.degerlendirme || n.hedefler).slice(0, 90)}{(n.degerlendirme || n.hedefler).length > 90 ? '…' : ''}</span>
+                        <button
+                          type="button"
+                          className="metin"
+                          onClick={() => {
+                            setKirli(false);
+                            if (n.B) {
+                              acilacak.current = { mod: n.mod || mod, A: n.A, B: n.B };
+                              if ((n.mod || mod) === mod) { setA(n.A || ''); setB(n.B); acilacak.current = null; } else setMod(n.mod);
+                            } else {
+                              setYorum({ degerlendirme: n.degerlendirme || '', hedefler: n.hedefler || '' });
+                              setKirli(true);
+                            }
+                          }}
+                        >
+                          Aç
+                        </button>
+                      </li>
+                    ))}
+                </ul>
+              </details>
+            )}
           </fieldset>
         )}
 
@@ -598,7 +666,7 @@ export default function RaporSekmesi({ kisi, yapan }) {
 
           {B && bolum.yorum && (
             <div className="r-bolum">
-              <h3>{sporcu ? 'Antrenör değerlendirmesi' : 'Değerlendirme'}</h3>
+              <h3>Antrenör notu</h3>
               <div className="r-metin">{yorum.degerlendirme || <span className="r-yer">Değerlendirmeyi soldaki alana yaz.</span>}</div>
               <h3 style={{ marginTop: 14 }}>Sonraki dönem hedefleri</h3>
               <div className="r-metin">{yorum.hedefler || <span className="r-yer">Hedefleri soldaki alana yaz.</span>}</div>

@@ -391,3 +391,8 @@ Sporcu Kartı ve Tenis Takip'teki her şey: sporcu listesi, Bugün panosu, progr
 
 ## Elit genç sporcu kıyası (Aralık 2026)
 - normlar.js ELIT: Lesinski 2020 P50 (12–15 yaş) CMJ ve T-test. elitKiyas() → elit ortalamanın yüzdesi; raporda "Dünya normları" tablosuna ayrı sütun. Yüzdelik değil oran gösterilir (kötü göstermemek için). Kavrama dahil edilmedi: kaynak baskın eli ölçüyor, bizde iki elin ortalaması.
+
+## Antrenör notu (Aralık 2026)
+- Rapor notları dönem bazında: kisiler/{id}/raporlar/not_<mod>_<A>_<B> (degerlendirme, hedefler, mod, A, B). Eski tek not "taslak" geçmişte "Tarihsiz" görünür.
+- "Öneri oluştur": rapor/notOnerisi.js, yalnızca ölçümlerden taslak (gelişen testler, rekor, yaşıt/elit kıyası, katılım; odak alanları).
+- Raporda başlık "Antrenör notu", isim yazılmaz.

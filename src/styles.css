@@ -905,3 +905,7 @@ tr.kat-satir th { background: var(--zemin); font: 700 1.05rem 'Barlow Condensed'
 .r-elit-cubuk { display: block; width: 90px; height: 5px; margin-top: 3px; border-radius: 3px; background: #E3E7EE; overflow: hidden; }
 .r-elit-cubuk > span { display: block; height: 100%; background: #3E5C8A; border-radius: 3px; }
 @media print { .r-elit-cubuk, .r-elit-cubuk > span { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+
+/* Antrenör notu geçmişi */
+.not-gecmisi li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 4px 0; border-bottom: 1px solid #EEF0F3; }
+.not-gecmisi .not-ozet { flex-basis: 100%; }
